@@ -280,38 +280,6 @@ class CompanyDetailViewController: UIViewController {
 
 extension CompanyDetailViewController: UITableViewDataSource, UITableViewDelegate {
     
-//    func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
-//        guard section == 2 else { return nil }
-//        
-//        let container = UIView()
-//        
-//        let label = UILabel()
-//        label.text = "Members (\(members.count))"
-//        label.font = .preferredFont(forTextStyle: .footnote)
-//        label.textColor = .secondaryLabel
-//        label.translatesAutoresizingMaskIntoConstraints = false
-//        
-//        let addButton = UIButton(type: .system)
-//        addButton.setImage(UIImage(systemName: "plus.circle.fill"), for: .normal)
-//        addButton.tintColor = .systemBlue
-//        addButton.translatesAutoresizingMaskIntoConstraints = false
-//        addButton.addTarget(self, action: #selector(addMemberTapped), for: .touchUpInside)
-//        
-//        container.addSubview(label)
-//        container.addSubview(addButton)
-//        
-//        NSLayoutConstraint.activate([
-//            label.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 20),
-//            label.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -6),
-//            
-//            addButton.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -20),
-//            addButton.centerYAnchor.constraint(equalTo: label.centerYAnchor),
-//            addButton.widthAnchor.constraint(equalToConstant: 28),
-//            addButton.heightAnchor.constraint(equalToConstant: 28)
-//        ])
-//        
-//        return container
-//    }
     func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
         guard section == 2 else { return nil }
         
@@ -424,14 +392,37 @@ extension CompanyDetailViewController: UITableViewDataSource, UITableViewDelegat
         }
     }
     
+//    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+//
+//        if indexPath.section == 2 {
+//            if members.isEmpty {
+//                addMemberTapped()
+//            } else {
+//                editMember(memberSummaries[indexPath.row].member)
+//            }
+//        }
+//    }
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-
         if indexPath.section == 2 {
             if members.isEmpty {
                 addMemberTapped()
             } else {
                 editMember(memberSummaries[indexPath.row].member)
             }
+        } else if indexPath.section == 3, !transactions.isEmpty {
+            openTransactionDetail(transactions[indexPath.row])
+        }
+    }
+    
+    func tableView(_ tableView: UITableView, accessoryButtonTappedForRowWith indexPath: IndexPath) {
+        if indexPath.section == 2, !members.isEmpty {
+            let member = memberSummaries[indexPath.row].member
+            let vc = MemberTransactionsViewController()
+            vc.member = member
+            vc.company = company
+            vc.members = members
+            vc.onChange = { [weak self] in self?.reloadData() }
+            navigationController?.pushViewController(vc, animated: true)
         }
     }
     
