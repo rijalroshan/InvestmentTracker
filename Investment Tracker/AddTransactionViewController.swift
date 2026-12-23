@@ -20,6 +20,7 @@ class AddTransactionViewController: UIViewController {
     private var selectedMember: Member?
     
     var onSave: (() -> Void)?
+    var preselectedMember: Member?
     
     // MARK: - UI Elements
     
@@ -195,6 +196,25 @@ class AddTransactionViewController: UIViewController {
         return l
     }
     
+//    private func prefillIfEditing() {
+//        if let tx = existingTransaction {
+//            selectedMember = tx.member
+//            memberField.text = tx.member?.name ?? ""
+//            typeControl.selectedSegmentIndex = (tx.type == "return") ? 1 : 0
+//            amountField.text = String(format: "%.2f", tx.amount)
+//            descTextView.text = tx.itemDescription ?? ""
+//            descPlaceholderLabel.isHidden = !descTextView.text.isEmpty
+//            if let date = tx.date {
+//                datePicker.date = date
+//            }
+//        } else {
+//            // Default to first member if available
+//            if let first = members.first {
+//                selectedMember = first
+//                memberField.text = first.name
+//            }
+//        }
+//    }
     private func prefillIfEditing() {
         if let tx = existingTransaction {
             selectedMember = tx.member
@@ -206,12 +226,15 @@ class AddTransactionViewController: UIViewController {
             if let date = tx.date {
                 datePicker.date = date
             }
-        } else {
-            // Default to first member if available
-            if let first = members.first {
-                selectedMember = first
-                memberField.text = first.name
+        } else if let preselected = preselectedMember {
+            selectedMember = preselected
+            memberField.text = preselected.name
+            if let idx = members.firstIndex(of: preselected) {
+                memberPicker.selectRow(idx, inComponent: 0, animated: false)
             }
+        } else if let first = members.first {
+            selectedMember = first
+            memberField.text = first.name
         }
     }
     

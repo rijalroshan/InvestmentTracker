@@ -28,11 +28,11 @@ class MemberTransactionsViewController: UIViewController {
         view.backgroundColor = .systemGroupedBackground
         navigationItem.largeTitleDisplayMode = .never
         
-//        navigationItem.rightBarButtonItem = UIBarButtonItem(
-//            barButtonSystemItem: .add,
-//            target: self,
-//            action: #selector(addTransactionTapped)
-//        )
+        navigationItem.rightBarButtonItem = UIBarButtonItem(
+            barButtonSystemItem: .add,
+            target: self,
+            action: #selector(addTransactionTapped)
+        )
         
         tableView.dataSource = self
         tableView.delegate = self
@@ -57,10 +57,18 @@ class MemberTransactionsViewController: UIViewController {
     }
     
     // MARK: - Data
-    
     private func reloadData() {
-        let all = (member.transactions as? Set<Transaction>) ?? []
-        transactions = all.sorted { ($0.date ?? .distantPast) > ($1.date ?? .distantPast) }
+        // Refetch the member from Core Data so relationship changes are picked up
+        guard let freshMember = try? context.existingObject(with: member.objectID) as? Member else {
+            return
+        }
+        member = freshMember
+        
+        let request: NSFetchRequest<Transaction> = Transaction.fetchRequest()
+        request.predicate = NSPredicate(format: "member == %@", freshMember)
+        request.sortDescriptors = [NSSortDescriptor(key: "date", ascending: false)]
+        
+        transactions = (try? context.fetch(request)) ?? []
         
         totalInvested = transactions
             .filter { $0.type == "invest" }
@@ -75,18 +83,17 @@ class MemberTransactionsViewController: UIViewController {
     
     // MARK: - Actions
     
-//    @objc private func addTransactionTapped() {
-//        let addVC = AddTransactionViewController()
-//        addVC.company = company
-//        addVC.members = members
-//        // Pre-select this member by passing no transaction but we'll filter after save?
-//        // Instead, present normal add screen and refresh on save.
-//        addVC.onSave = { [weak self] in
-//            self?.reloadData()
-//            self?.onChange?()
-//        }
-//        present(UINavigationController(rootViewController: addVC), animated: true)
-//    }
+    @objc private func addTransactionTapped() {
+        let addVC = AddTransactionViewController()
+        addVC.company = company
+        addVC.members = members
+        addVC.preselectedMember = member          // <-- pre-select this member
+        addVC.onSave = { [weak self] in
+            self?.reloadData()
+            self?.onChange?()
+        }
+        present(UINavigationController(rootViewController: addVC), animated: true)
+    }
     
     private func openTransactionDetail(_ tx: Transaction) {
         let vc = TransactionDetailViewController()

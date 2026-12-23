@@ -6,30 +6,39 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		20FEE0DC30DBC06F00EC3CCF /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 20FEE0CF30DBC06F00EC3CCF /* Assets.xcassets */; };
+		20FEE0DE30DBC06F00EC3CCF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 20FEE0D530DBC06F00EC3CCF /* LaunchScreen.storyboard */; };
+		20FEE0DF30DBC06F00EC3CCF /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 20FEE0D630DBC06F00EC3CCF /* Main.storyboard */; };
+		20FEE0E030DBC06F00EC3CCF /* AddCompanyViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20FEE0CC30DBC06F00EC3CCF /* AddCompanyViewController.swift */; };
+		20FEE0E130DBC06F00EC3CCF /* AddTransactionViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20FEE0CD30DBC06F00EC3CCF /* AddTransactionViewController.swift */; };
+		20FEE0E230DBC06F00EC3CCF /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20FEE0CE30DBC06F00EC3CCF /* AppDelegate.swift */; };
+		20FEE0E330DBC06F00EC3CCF /* CompanyDetailViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20FEE0D030DBC06F00EC3CCF /* CompanyDetailViewController.swift */; };
+		20FEE0E430DBC06F00EC3CCF /* CompanyListViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20FEE0D130DBC06F00EC3CCF /* CompanyListViewController.swift */; };
+		20FEE0E530DBC06F00EC3CCF /* CoreDataManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20FEE0D230DBC06F00EC3CCF /* CoreDataManager.swift */; };
+		20FEE0E630DBC06F00EC3CCF /* Investment_Tracker.xcdatamodeld in Sources */ = {isa = PBXBuildFile; fileRef = 20FEE0D430DBC06F00EC3CCF /* Investment_Tracker.xcdatamodeld */; };
+		20FEE0E730DBC06F00EC3CCF /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20FEE0D730DBC06F00EC3CCF /* SceneDelegate.swift */; };
+		20FEE0E830DBC06F00EC3CCF /* TransactionDetailViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20FEE0D830DBC06F00EC3CCF /* TransactionDetailViewController.swift */; };
+		20FEE0EA30DBD71000EC3CCF /* MemberTransactionsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20FEE0E930DBD71000EC3CCF /* MemberTransactionsViewController.swift */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		20FEE0A130DB900200EC3CCF /* PartLedger.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PartLedger.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		20FEE0CC30DBC06F00EC3CCF /* AddCompanyViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddCompanyViewController.swift; sourceTree = "<group>"; };
+		20FEE0CD30DBC06F00EC3CCF /* AddTransactionViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddTransactionViewController.swift; sourceTree = "<group>"; };
+		20FEE0CE30DBC06F00EC3CCF /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		20FEE0CF30DBC06F00EC3CCF /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		20FEE0D030DBC06F00EC3CCF /* CompanyDetailViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanyDetailViewController.swift; sourceTree = "<group>"; };
+		20FEE0D130DBC06F00EC3CCF /* CompanyListViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanyListViewController.swift; sourceTree = "<group>"; };
+		20FEE0D230DBC06F00EC3CCF /* CoreDataManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreDataManager.swift; sourceTree = "<group>"; };
+		20FEE0D330DBC06F00EC3CCF /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		20FEE0D730DBC06F00EC3CCF /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
+		20FEE0D830DBC06F00EC3CCF /* TransactionDetailViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionDetailViewController.swift; sourceTree = "<group>"; };
+		20FEE0D930DBC06F00EC3CCF /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
+		20FEE0DA30DBC06F00EC3CCF /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
+		20FEE0DB30DBC06F00EC3CCF /* Investment_Tracker.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = Investment_Tracker.xcdatamodel; sourceTree = "<group>"; };
+		20FEE0E930DBD71000EC3CCF /* MemberTransactionsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemberTransactionsViewController.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
-
-/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		20FEE0B630DB900400EC3CCF /* Exceptions for "Investment Tracker" folder in "Investment Tracker" target */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				Info.plist,
-			);
-			target = 20FEE0A030DB900200EC3CCF /* Investment Tracker */;
-		};
-/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
-
-/* Begin PBXFileSystemSynchronizedRootGroup section */
-		20FEE0A330DB900200EC3CCF /* Investment Tracker */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				20FEE0B630DB900400EC3CCF /* Exceptions for "Investment Tracker" folder in "Investment Tracker" target */,
-			);
-			path = "Investment Tracker";
-			sourceTree = "<group>";
-		};
-/* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		20FEE09E30DB900200EC3CCF /* Frameworks */ = {
@@ -45,7 +54,7 @@
 		20FEE09830DB900200EC3CCF = {
 			isa = PBXGroup;
 			children = (
-				20FEE0A330DB900200EC3CCF /* Investment Tracker */,
+				20FEE0EC30DBFB7D00EC3CCF /* Investment Tracker */,
 				20FEE0A230DB900200EC3CCF /* Products */,
 			);
 			sourceTree = "<group>";
@@ -56,6 +65,27 @@
 				20FEE0A130DB900200EC3CCF /* PartLedger.app */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		20FEE0EC30DBFB7D00EC3CCF /* Investment Tracker */ = {
+			isa = PBXGroup;
+			children = (
+				20FEE0CE30DBC06F00EC3CCF /* AppDelegate.swift */,
+				20FEE0D730DBC06F00EC3CCF /* SceneDelegate.swift */,
+				20FEE0CF30DBC06F00EC3CCF /* Assets.xcassets */,
+				20FEE0CC30DBC06F00EC3CCF /* AddCompanyViewController.swift */,
+				20FEE0CD30DBC06F00EC3CCF /* AddTransactionViewController.swift */,
+				20FEE0D030DBC06F00EC3CCF /* CompanyDetailViewController.swift */,
+				20FEE0D130DBC06F00EC3CCF /* CompanyListViewController.swift */,
+				20FEE0D230DBC06F00EC3CCF /* CoreDataManager.swift */,
+				20FEE0E930DBD71000EC3CCF /* MemberTransactionsViewController.swift */,
+				20FEE0D830DBC06F00EC3CCF /* TransactionDetailViewController.swift */,
+				20FEE0D330DBC06F00EC3CCF /* Info.plist */,
+				20FEE0D430DBC06F00EC3CCF /* Investment_Tracker.xcdatamodeld */,
+				20FEE0D530DBC06F00EC3CCF /* LaunchScreen.storyboard */,
+				20FEE0D630DBC06F00EC3CCF /* Main.storyboard */,
+			);
+			path = "Investment Tracker";
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -72,9 +102,6 @@
 			buildRules = (
 			);
 			dependencies = (
-			);
-			fileSystemSynchronizedGroups = (
-				20FEE0A330DB900200EC3CCF /* Investment Tracker */,
 			);
 			name = "Investment Tracker";
 			packageProductDependencies = (
@@ -122,6 +149,9 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				20FEE0DC30DBC06F00EC3CCF /* Assets.xcassets in Resources */,
+				20FEE0DE30DBC06F00EC3CCF /* LaunchScreen.storyboard in Resources */,
+				20FEE0DF30DBC06F00EC3CCF /* Main.storyboard in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -132,10 +162,39 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				20FEE0E030DBC06F00EC3CCF /* AddCompanyViewController.swift in Sources */,
+				20FEE0E130DBC06F00EC3CCF /* AddTransactionViewController.swift in Sources */,
+				20FEE0E230DBC06F00EC3CCF /* AppDelegate.swift in Sources */,
+				20FEE0E330DBC06F00EC3CCF /* CompanyDetailViewController.swift in Sources */,
+				20FEE0E430DBC06F00EC3CCF /* CompanyListViewController.swift in Sources */,
+				20FEE0EA30DBD71000EC3CCF /* MemberTransactionsViewController.swift in Sources */,
+				20FEE0E530DBC06F00EC3CCF /* CoreDataManager.swift in Sources */,
+				20FEE0E630DBC06F00EC3CCF /* Investment_Tracker.xcdatamodeld in Sources */,
+				20FEE0E730DBC06F00EC3CCF /* SceneDelegate.swift in Sources */,
+				20FEE0E830DBC06F00EC3CCF /* TransactionDetailViewController.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXVariantGroup section */
+		20FEE0D530DBC06F00EC3CCF /* LaunchScreen.storyboard */ = {
+			isa = PBXVariantGroup;
+			children = (
+				20FEE0D930DBC06F00EC3CCF /* Base */,
+			);
+			name = LaunchScreen.storyboard;
+			sourceTree = "<group>";
+		};
+		20FEE0D630DBC06F00EC3CCF /* Main.storyboard */ = {
+			isa = PBXVariantGroup;
+			children = (
+				20FEE0DA30DBC06F00EC3CCF /* Base */,
+			);
+			name = Main.storyboard;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
 		20FEE0B830DB900400EC3CCF /* Debug */ = {
@@ -353,6 +412,19 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCVersionGroup section */
+		20FEE0D430DBC06F00EC3CCF /* Investment_Tracker.xcdatamodeld */ = {
+			isa = XCVersionGroup;
+			children = (
+				20FEE0DB30DBC06F00EC3CCF /* Investment_Tracker.xcdatamodel */,
+			);
+			currentVersion = 20FEE0DB30DBC06F00EC3CCF /* Investment_Tracker.xcdatamodel */;
+			path = Investment_Tracker.xcdatamodeld;
+			sourceTree = "<group>";
+			versionGroupType = wrapper.xcdatamodel;
+		};
+/* End XCVersionGroup section */
 	};
 	rootObject = 20FEE09930DB900200EC3CCF /* Project object */;
 }
