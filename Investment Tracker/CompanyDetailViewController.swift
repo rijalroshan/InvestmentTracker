@@ -1709,7 +1709,57 @@ class TransactionCell: UITableViewCell {
     private let subtitleLabel = UILabel()
     private let badgeLabel = UILabel()
     private let dateLabel = UILabel()
+    private let receiptIcon = UIImageView()
     
+//    override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
+//        super.init(style: style, reuseIdentifier: reuseIdentifier)
+//        
+//        badgeLabel.font = .systemFont(ofSize: 12, weight: .bold)
+//        badgeLabel.textAlignment = .center
+//        badgeLabel.layer.cornerRadius = 4
+//        badgeLabel.layer.masksToBounds = true
+//        badgeLabel.setContentHuggingPriority(.required, for: .horizontal)
+//        badgeLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
+//        
+//        titleLabel.font = .preferredFont(forTextStyle: .body)
+//        titleLabel.numberOfLines = 1
+//        
+//        subtitleLabel.font = .preferredFont(forTextStyle: .caption1)
+//        subtitleLabel.textColor = .secondaryLabel
+//        subtitleLabel.numberOfLines = 0
+//        subtitleLabel.lineBreakMode = .byWordWrapping
+//        
+//        dateLabel.font = .preferredFont(forTextStyle: .caption1)
+//        dateLabel.textColor = .secondaryLabel
+//        dateLabel.textAlignment = .right
+//        dateLabel.setContentHuggingPriority(.required, for: .horizontal)
+//        dateLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
+//        dateLabel.translatesAutoresizingMaskIntoConstraints = false
+//        
+//        let topRow = UIStackView(arrangedSubviews: [subtitleLabel, dateLabel])
+//        topRow.axis = .horizontal
+//        topRow.alignment = .top
+//        topRow.spacing = 8
+//        
+//        let textStack = UIStackView(arrangedSubviews: [titleLabel, topRow])
+//        textStack.axis = .vertical
+//        textStack.spacing = 4
+//        
+//        let row = UIStackView(arrangedSubviews: [badgeLabel, textStack])
+//        row.axis = .horizontal
+//        row.spacing = 10
+//        row.alignment = .center
+//        row.translatesAutoresizingMaskIntoConstraints = false
+//        
+//        contentView.addSubview(row)
+//        NSLayoutConstraint.activate([
+//            row.leadingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.leadingAnchor),
+//            row.trailingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.trailingAnchor),
+//            row.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 10),
+//            row.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -10),
+//            badgeLabel.widthAnchor.constraint(equalToConstant: 44)
+//        ])
+//    }
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
         
@@ -1735,12 +1785,27 @@ class TransactionCell: UITableViewCell {
         dateLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
         dateLabel.translatesAutoresizingMaskIntoConstraints = false
         
+        // Receipt icon
+        receiptIcon.image = UIImage(systemName: "photo")
+        receiptIcon.tintColor = .tertiaryLabel
+        receiptIcon.contentMode = .scaleAspectFit
+        receiptIcon.setContentHuggingPriority(.required, for: .horizontal)
+        receiptIcon.setContentCompressionResistancePriority(.required, for: .horizontal)
+        receiptIcon.isHidden = true
+        
+        // Title row: amount/member + receipt icon on the right
+        let titleRow = UIStackView(arrangedSubviews: [titleLabel, receiptIcon])
+        titleRow.axis = .horizontal
+        titleRow.alignment = .center
+        titleRow.spacing = 6
+        
+        // Description row: subtitle + date on the right
         let topRow = UIStackView(arrangedSubviews: [subtitleLabel, dateLabel])
         topRow.axis = .horizontal
         topRow.alignment = .top
         topRow.spacing = 8
         
-        let textStack = UIStackView(arrangedSubviews: [titleLabel, topRow])
+        let textStack = UIStackView(arrangedSubviews: [titleRow, topRow])
         textStack.axis = .vertical
         textStack.spacing = 4
         
@@ -1756,7 +1821,9 @@ class TransactionCell: UITableViewCell {
             row.trailingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.trailingAnchor),
             row.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 10),
             row.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -10),
-            badgeLabel.widthAnchor.constraint(equalToConstant: 44)
+            badgeLabel.widthAnchor.constraint(equalToConstant: 44),
+            receiptIcon.widthAnchor.constraint(equalToConstant: 16),
+            receiptIcon.heightAnchor.constraint(equalToConstant: 16)
         ])
     }
     
@@ -1782,5 +1849,7 @@ class TransactionCell: UITableViewCell {
         subtitleLabel.text = desc.isEmpty ? "No description" : desc
         subtitleLabel.textColor = desc.isEmpty ? .tertiaryLabel : .secondaryLabel
         subtitleLabel.isHidden = false
+        
+        receiptIcon.isHidden = (tx.imageData == nil)
     }
 }

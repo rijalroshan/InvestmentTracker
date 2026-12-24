@@ -21,5 +21,9 @@
 			</array>
 		</dict>
 	</dict>
+	<key>NSCameraUsageDescription</key>
+	<string>PartLedger would like to use your camera which is used to capture receipt photos.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>PartLedger would like to use your photo library which is used to attach receipt photos to transactions.</string>
 </dict>
 </plist>
