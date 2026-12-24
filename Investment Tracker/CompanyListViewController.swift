@@ -276,12 +276,17 @@ class CompanyCell: UITableViewCell {
         let f = NumberFormatter()
         f.numberStyle = .decimal
         f.maximumFractionDigits = 0
-        let invStr = f.string(from: NSNumber(value: invested)) ?? "0"
-        let retStr = f.string(from: NSNumber(value: returned)) ?? "0"
-        let netStr = f.string(from: NSNumber(value: net)) ?? "0"
+//        let invStr = f.string(from: NSNumber(value: invested)) ?? "0"
+//        let retStr = f.string(from: NSNumber(value: returned)) ?? "0"
+//        let netStr = f.string(from: NSNumber(value: net)) ?? "0"
+        let invStr = CurrencyFormatter.format(invested)
+        let retStr = CurrencyFormatter.format(returned)
+        let netStr = CurrencyFormatter.formatSigned(net)
         let sign = net >= 0 ? "+" : ""
         
-        let line1 = "\(memberCount) \(memberCount == 1 ? "member" : "members")  ·  Net: \(sign)\(netStr)"
+//        let line1 = "\(memberCount) \(memberCount == 1 ? "member" : "members")  ·  Net: \(sign)\(netStr)"
+//        let line2 = "Invested: \(invStr)  ·  Returned: \(retStr)"
+        let line1 = "\(memberCount) \(memberCount == 1 ? "member" : "members")  ·  Net: \(netStr)"
         let line2 = "Invested: \(invStr)  ·  Returned: \(retStr)"
         
         subtitleLabel.text = "\(line1)\n\(line2)"

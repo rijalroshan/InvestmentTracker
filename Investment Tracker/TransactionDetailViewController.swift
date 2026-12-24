@@ -57,7 +57,8 @@ class TransactionDetailViewController: UIViewController {
         let f = NumberFormatter()
         f.numberStyle = .decimal
         f.maximumFractionDigits = 2
-        let amtStr = f.string(from: NSNumber(value: transaction.amount)) ?? "0"
+//        let amtStr = f.string(from: NSNumber(value: transaction.amount)) ?? "0"
+        let amtStr = CurrencyFormatter.format(transaction.amount, showDecimals: true)
         amountLabel.text = amtStr
         amountLabel.font = .systemFont(ofSize: 34, weight: .bold)
         amountLabel.textColor = .label

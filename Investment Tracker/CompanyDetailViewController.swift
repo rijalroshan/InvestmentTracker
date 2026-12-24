@@ -490,7 +490,8 @@ class SettlementCell: UITableViewCell {
         let f = NumberFormatter()
         f.numberStyle = .decimal
         f.maximumFractionDigits = 2
-        let amt = f.string(from: NSNumber(value: amount)) ?? "0"
+//        let amt = f.string(from: NSNumber(value: amount)) ?? "0"
+        let amt = CurrencyFormatter.format(amount, showDecimals: true)
         
         let attr = NSMutableAttributedString(string: from,
                                              attributes: [.font: UIFont.preferredFont(forTextStyle: .headline)])
@@ -559,15 +560,22 @@ class SummaryCell: UITableViewCell {
     }
     required init?(coder: NSCoder) { fatalError() }
     
+//    func configure(invested: Double, returned: Double) {
+//        let f = NumberFormatter()
+//        f.numberStyle = .decimal; f.maximumFractionDigits = 2
+//        investedValue.text = f.string(from: NSNumber(value: invested)) ?? "0"
+//        returnedValue.text = f.string(from: NSNumber(value: returned)) ?? "0"
+//        let net = invested - returned
+//        let sign = net >= 0 ? "+" : ""
+//        let netStr = f.string(from: NSNumber(value: net)) ?? "0"
+//        netLabel.text = "Net Balance: \(sign)\(netStr)"
+//        netLabel.textColor = net >= 0 ? .systemBlue : .systemRed
+//    }
     func configure(invested: Double, returned: Double) {
-        let f = NumberFormatter()
-        f.numberStyle = .decimal; f.maximumFractionDigits = 2
-        investedValue.text = f.string(from: NSNumber(value: invested)) ?? "0"
-        returnedValue.text = f.string(from: NSNumber(value: returned)) ?? "0"
+        investedValue.text = CurrencyFormatter.format(invested, showDecimals: true)
+        returnedValue.text = CurrencyFormatter.format(returned, showDecimals: true)
         let net = invested - returned
-        let sign = net >= 0 ? "+" : ""
-        let netStr = f.string(from: NSNumber(value: net)) ?? "0"
-        netLabel.text = "Net Balance: \(sign)\(netStr)"
+        netLabel.text = "Net Balance: \(CurrencyFormatter.formatSigned(net, showDecimals: true))"
         netLabel.textColor = net >= 0 ? .systemBlue : .systemRed
     }
 }
@@ -598,16 +606,23 @@ class MemberStatCell: UITableViewCell {
     }
     required init?(coder: NSCoder) { fatalError() }
     
+//    func configure(name: String, invested: Double, returned: Double) {
+//        nameLabel.text = name
+//        let f = NumberFormatter()
+//        f.numberStyle = .decimal; f.maximumFractionDigits = 2
+//        let inv = f.string(from: NSNumber(value: invested)) ?? "0"
+//        let ret = f.string(from: NSNumber(value: returned)) ?? "0"
+//        let net = invested - returned
+//        let netStr = f.string(from: NSNumber(value: net)) ?? "0"
+//        let sign = net >= 0 ? "+" : ""
+//        detailLabel.text = "In: \(inv)  ·  Out: \(ret)  ·  Net: \(sign)\(netStr)"
+//    }
     func configure(name: String, invested: Double, returned: Double) {
         nameLabel.text = name
-        let f = NumberFormatter()
-        f.numberStyle = .decimal; f.maximumFractionDigits = 2
-        let inv = f.string(from: NSNumber(value: invested)) ?? "0"
-        let ret = f.string(from: NSNumber(value: returned)) ?? "0"
+        let inv = CurrencyFormatter.format(invested, showDecimals: true)
+        let ret = CurrencyFormatter.format(returned, showDecimals: true)
         let net = invested - returned
-        let netStr = f.string(from: NSNumber(value: net)) ?? "0"
-        let sign = net >= 0 ? "+" : ""
-        detailLabel.text = "In: \(inv)  ·  Out: \(ret)  ·  Net: \(sign)\(netStr)"
+        detailLabel.text = "In: \(inv)  ·  Out: \(ret)  ·  Net: \(CurrencyFormatter.formatSigned(net, showDecimals: true))"
     }
 }
 
@@ -615,26 +630,53 @@ class MemberStatCell: UITableViewCell {
 
 class TransactionCell: UITableViewCell {
     static let reuseID = "TransactionCell"
+    
     private let titleLabel = UILabel()
     private let subtitleLabel = UILabel()
     private let badgeLabel = UILabel()
+    private let dateLabel = UILabel()
     
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
+        
         badgeLabel.font = .systemFont(ofSize: 12, weight: .bold)
         badgeLabel.textAlignment = .center
         badgeLabel.layer.cornerRadius = 4
         badgeLabel.layer.masksToBounds = true
         badgeLabel.setContentHuggingPriority(.required, for: .horizontal)
         badgeLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
+        
         titleLabel.font = .preferredFont(forTextStyle: .body)
+        titleLabel.numberOfLines = 1
+        
         subtitleLabel.font = .preferredFont(forTextStyle: .caption1)
         subtitleLabel.textColor = .secondaryLabel
-        let textStack = UIStackView(arrangedSubviews: [titleLabel, subtitleLabel])
-        textStack.axis = .vertical; textStack.spacing = 2
+        subtitleLabel.numberOfLines = 0          // allow multiple lines
+        subtitleLabel.lineBreakMode = .byWordWrapping
+        
+        dateLabel.font = .preferredFont(forTextStyle: .caption1)
+        dateLabel.textColor = .secondaryLabel
+        dateLabel.textAlignment = .right
+        dateLabel.setContentHuggingPriority(.required, for: .horizontal)
+        dateLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
+        dateLabel.translatesAutoresizingMaskIntoConstraints = false
+        
+        // Top line: description (multi-line) + date pinned right
+        let topRow = UIStackView(arrangedSubviews: [subtitleLabel, dateLabel])
+        topRow.axis = .horizontal
+        topRow.alignment = .top
+        topRow.spacing = 8
+        
+        let textStack = UIStackView(arrangedSubviews: [titleLabel, topRow])
+        textStack.axis = .vertical
+        textStack.spacing = 4
+        
         let row = UIStackView(arrangedSubviews: [badgeLabel, textStack])
-        row.axis = .horizontal; row.spacing = 10; row.alignment = .center
+        row.axis = .horizontal
+        row.spacing = 10
+        row.alignment = .center
         row.translatesAutoresizingMaskIntoConstraints = false
+        
         contentView.addSubview(row)
         NSLayoutConstraint.activate([
             row.leadingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.leadingAnchor),
@@ -644,6 +686,7 @@ class TransactionCell: UITableViewCell {
             badgeLabel.widthAnchor.constraint(equalToConstant: 44)
         ])
     }
+    
     required init?(coder: NSCoder) { fatalError() }
     
     func configure(with tx: Transaction) {
@@ -653,14 +696,22 @@ class TransactionCell: UITableViewCell {
         ? UIColor.systemBlue.withAlphaComponent(0.15)
         : UIColor.systemGreen.withAlphaComponent(0.15)
         badgeLabel.textColor = isInvest ? .systemBlue : .systemGreen
+        
         let f = NumberFormatter()
-        f.numberStyle = .decimal; f.maximumFractionDigits = 2
-        let amt = f.string(from: NSNumber(value: tx.amount)) ?? "0"
+        f.numberStyle = .decimal
+        f.maximumFractionDigits = 2
+//        let amt = f.string(from: NSNumber(value: tx.amount)) ?? "0"
+        let amt = CurrencyFormatter.format(tx.amount, showDecimals: true)
         let memberName = tx.member?.name ?? "Unknown"
         titleLabel.text = "\(amt)  ·  \(memberName)"
-        let df = DateFormatter(); df.dateStyle = .medium
-        let dateStr = df.string(from: tx.date ?? Date())
-        let desc = tx.itemDescription ?? ""
-        subtitleLabel.text = desc.isEmpty ? dateStr : "\(desc)  ·  \(dateStr)"
+        
+        let df = DateFormatter()
+        df.dateStyle = .medium
+        dateLabel.text = df.string(from: tx.date ?? Date())
+        
+        let desc = (tx.itemDescription ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        subtitleLabel.text = desc.isEmpty ? "No description" : desc
+        subtitleLabel.textColor = desc.isEmpty ? .tertiaryLabel : .secondaryLabel
+        subtitleLabel.isHidden = false
     }
 }

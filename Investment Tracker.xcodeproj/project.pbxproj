@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		209FC4C730DCF6D300A3CCDD /* CurrencyFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 209FC4C630DCF6D300A3CCDD /* CurrencyFormatter.swift */; };
 		20FEE0DC30DBC06F00EC3CCF /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 20FEE0CF30DBC06F00EC3CCF /* Assets.xcassets */; };
 		20FEE0DE30DBC06F00EC3CCF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 20FEE0D530DBC06F00EC3CCF /* LaunchScreen.storyboard */; };
 		20FEE0DF30DBC06F00EC3CCF /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 20FEE0D630DBC06F00EC3CCF /* Main.storyboard */; };
@@ -23,6 +24,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		209FC4C630DCF6D300A3CCDD /* CurrencyFormatter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CurrencyFormatter.swift; sourceTree = "<group>"; };
 		20FEE0A130DB900200EC3CCF /* PartLedger.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PartLedger.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		20FEE0CC30DBC06F00EC3CCF /* AddCompanyViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddCompanyViewController.swift; sourceTree = "<group>"; };
 		20FEE0CD30DBC06F00EC3CCF /* AddTransactionViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddTransactionViewController.swift; sourceTree = "<group>"; };
@@ -84,6 +86,7 @@
 				20FEE0D430DBC06F00EC3CCF /* Investment_Tracker.xcdatamodeld */,
 				20FEE0D530DBC06F00EC3CCF /* LaunchScreen.storyboard */,
 				20FEE0D630DBC06F00EC3CCF /* Main.storyboard */,
+				209FC4C630DCF6D300A3CCDD /* CurrencyFormatter.swift */,
 			);
 			path = "Investment Tracker";
 			sourceTree = "<group>";
@@ -163,6 +166,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				20FEE0E030DBC06F00EC3CCF /* AddCompanyViewController.swift in Sources */,
+				209FC4C730DCF6D300A3CCDD /* CurrencyFormatter.swift in Sources */,
 				20FEE0E130DBC06F00EC3CCF /* AddTransactionViewController.swift in Sources */,
 				20FEE0E230DBC06F00EC3CCF /* AppDelegate.swift in Sources */,
 				20FEE0E330DBC06F00EC3CCF /* CompanyDetailViewController.swift in Sources */,

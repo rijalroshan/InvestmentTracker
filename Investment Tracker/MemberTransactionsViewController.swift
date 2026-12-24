@@ -228,10 +228,14 @@ class MemberSummaryCardCell: UITableViewCell {
         let f = NumberFormatter()
         f.numberStyle = .decimal
         f.maximumFractionDigits = 2
-        let inv = f.string(from: NSNumber(value: invested)) ?? "0"
-        let ret = f.string(from: NSNumber(value: returned)) ?? "0"
+//        let inv = f.string(from: NSNumber(value: invested)) ?? "0"
+//        let ret = f.string(from: NSNumber(value: returned)) ?? "0"
+//        let net = invested - returned
+//        let netStr = f.string(from: NSNumber(value: net)) ?? "0"
+        let inv = CurrencyFormatter.format(invested, showDecimals: true)
+        let ret = CurrencyFormatter.format(returned, showDecimals: true)
         let net = invested - returned
-        let netStr = f.string(from: NSNumber(value: net)) ?? "0"
+        let netStr = CurrencyFormatter.formatSigned(net, showDecimals: true)
         let sign = net >= 0 ? "+" : ""
         
         let attr = NSMutableAttributedString()
