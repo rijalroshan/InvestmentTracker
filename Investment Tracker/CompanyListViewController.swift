@@ -13,6 +13,7 @@ class CompanyListViewController: UIViewController {
     private let context = CoreDataManager.context
     private var companies: [Company] = []
     private var filteredCompanies: [Company] = []
+    var onOpenSettings: (() -> Void)?
     
     private let searchController = UISearchController(searchResultsController: nil)
     
@@ -88,6 +89,13 @@ class CompanyListViewController: UIViewController {
             action: #selector(addCompanyTapped)
         )
         
+        navigationItem.leftBarButtonItem = UIBarButtonItem(
+            image: UIImage(systemName: "gearshape"),
+            style: .plain,
+            target: self,
+            action: #selector(settingsTapped)
+        )
+        
         // Search controller
         searchController.searchResultsUpdater = self
         searchController.obscuresBackgroundDuringPresentation = false
@@ -99,6 +107,10 @@ class CompanyListViewController: UIViewController {
         
         setupTableView()
         setupEmptyState()
+    }
+    
+    @objc private func settingsTapped() {
+        onOpenSettings?()
     }
     
     override func viewWillAppear(_ animated: Bool) {

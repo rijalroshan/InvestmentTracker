@@ -8,49 +8,73 @@
 import UIKit
 
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
-
+    
     var window: UIWindow?
-
-
-    func scene(_ scene: UIScene, willConnectTo session: UISceneSession,
+    private var lockVC: BiometricLockViewController?
+    private var mainNav: UINavigationController?
+    private var didUnlockThisSession = false
+    
+    func scene(_ scene: UIScene,
+               willConnectTo session: UISceneSession,
                options connectionOptions: UIScene.ConnectionOptions) {
         guard let windowScene = (scene as? UIWindowScene) else { return }
         let window = UIWindow(windowScene: windowScene)
-        window.rootViewController = UINavigationController(rootViewController: CompanyListViewController())
+        
+        let companyList = CompanyListViewController()
+        companyList.onOpenSettings = { [weak self] in
+            self?.presentSettings()
+        }
+        let nav = UINavigationController(rootViewController: companyList)
+        mainNav = nav
+        
+        if BiometricAuthManager.isLockEnabled && !didUnlockThisSession {
+            let lock = BiometricLockViewController()
+            lock.onUnlock = { [weak self] in
+                guard let self = self else { return }
+                self.didUnlockThisSession = true
+                self.window?.rootViewController = self.mainNav
+                UIView.transition(with: self.window!,
+                                  duration: 0.25,
+                                  options: .transitionCrossDissolve,
+                                  animations: nil)
+            }
+            lockVC = lock
+            window.rootViewController = lock
+        } else {
+            window.rootViewController = nav
+        }
+        
         self.window = window
         window.makeKeyAndVisible()
     }
     
+    func sceneWillEnterForeground(_ scene: UIScene) {
+        // Optional: re-lock when coming back from background
+        if BiometricAuthManager.isLockEnabled,
+           !didUnlockThisSession,
+           let window = window,
+           !(window.rootViewController is BiometricLockViewController) {
+            let lock = BiometricLockViewController()
+            lock.onUnlock = { [weak self] in
+                guard let self = self else { return }
+                self.didUnlockThisSession = true
+                self.window?.rootViewController = self.mainNav
+            }
+            lockVC = lock
+            window.rootViewController = lock
+        }
+    }
+    
     func sceneDidEnterBackground(_ scene: UIScene) {
+        // Reset the flag so next foreground re-locks
+        didUnlockThisSession = false
         CoreDataManager.save()
     }
     
-    func sceneDidDisconnect(_ scene: UIScene) {
-        // Called as the scene is being released by the system.
-        // This occurs shortly after the scene enters the background, or when its session is discarded.
-        // Release any resources associated with this scene that can be re-created the next time the scene connects.
-        // The scene may re-connect later, as its session was not necessarily discarded (see `application:didDiscardSceneSessions` instead).
+    private func presentSettings() {
+        let settings = SettingsViewController()
+        let nav = UINavigationController(rootViewController: settings)
+        window?.rootViewController?.present(nav, animated: true)
     }
-
-    func sceneDidBecomeActive(_ scene: UIScene) {
-        // Called when the scene has moved from an inactive state to an active state.
-        // Use this method to restart any tasks that were paused (or not yet started) when the scene was inactive.
-    }
-
-    func sceneWillResignActive(_ scene: UIScene) {
-        // Called when the scene will move from an active state to an inactive state.
-        // This may occur due to temporary interruptions (ex. an incoming phone call).
-    }
-
-    func sceneWillEnterForeground(_ scene: UIScene) {
-        // Called as the scene transitions from the background to the foreground.
-        // Use this method to undo the changes made on entering the background.
-    }
-
-    
-    
-    
-
-
 }
 

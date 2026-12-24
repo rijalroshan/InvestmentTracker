@@ -735,7 +735,6 @@ extension CompanyDetailViewController: UITableViewDataSource, UITableViewDelegat
             }
             let cell = tableView.dequeueReusableCell(withIdentifier: MemberStatCell.reuseID, for: indexPath) as! MemberStatCell
             let s = memberSummaries[indexPath.row]
-//            cell.configure(name: s.name, invested: s.invested, returned: s.returned)
             cell.configure(name: s.name, invested: s.invested, returned: s.returned, net: s.net)
             cell.accessoryType = .detailButton
             cell.selectionStyle = .none
@@ -1050,91 +1049,6 @@ class DateFilterViewController: UIViewController {
 
 // MARK: - Settlement Cell
 
-//class SettlementCell: UITableViewCell {
-//    
-//    static let reuseID = "SettlementCell"
-//    
-//    private let iconLabel = UILabel()
-//    private let titleLabel = UILabel()
-//    private let amountLabel = UILabel()
-//    private let settleButton = UIButton(type: .system)
-//    
-//    var onMarkSettled: (() -> Void)?
-//    
-//    override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
-//        super.init(style: style, reuseIdentifier: reuseIdentifier)
-//        
-//        iconLabel.font = .systemFont(ofSize: 20)
-//        iconLabel.text = "⚖️"
-//        iconLabel.setContentHuggingPriority(.required, for: .horizontal)
-//        
-//        titleLabel.font = .preferredFont(forTextStyle: .subheadline)
-//        titleLabel.numberOfLines = 0
-//        
-//        amountLabel.font = .systemFont(ofSize: 16, weight: .bold)
-//        amountLabel.textColor = .systemRed
-//        amountLabel.setContentHuggingPriority(.required, for: .horizontal)
-//        amountLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
-//        
-//        settleButton.setImage(UIImage(systemName: "checkmark.circle.fill"), for: .normal)
-//        settleButton.tintColor = .systemGreen
-//        settleButton.translatesAutoresizingMaskIntoConstraints = false
-//        settleButton.widthAnchor.constraint(equalToConstant: 30).isActive = true
-//        settleButton.heightAnchor.constraint(equalToConstant: 30).isActive = true
-//        settleButton.addTarget(self, action: #selector(settleTapped), for: .touchUpInside)
-//        settleButton.isHidden = true
-//        
-//        let row = UIStackView(arrangedSubviews: [iconLabel, titleLabel, amountLabel, settleButton])
-//        row.axis = .horizontal
-//        row.spacing = 10
-//        row.alignment = .center
-//        row.translatesAutoresizingMaskIntoConstraints = false
-//        
-//        contentView.addSubview(row)
-//        NSLayoutConstraint.activate([
-//            row.leadingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.leadingAnchor),
-//            row.trailingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.trailingAnchor),
-//            row.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 10),
-//            row.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -10)
-//        ])
-//    }
-//    
-//    required init?(coder: NSCoder) { fatalError() }
-//    
-//    func configure(from: String, to: String, amount: Double) {
-//        let amt = CurrencyFormatter.format(amount, showDecimals: true)
-//        
-//        let attr = NSMutableAttributedString(string: from,
-//                                             attributes: [.font: UIFont.preferredFont(forTextStyle: .headline)])
-//        attr.append(NSAttributedString(string: " should give ",
-//                                       attributes: [.font: UIFont.preferredFont(forTextStyle: .subheadline),
-//                                                    .foregroundColor: UIColor.secondaryLabel]))
-//        attr.append(NSAttributedString(string: to,
-//                                       attributes: [.font: UIFont.preferredFont(forTextStyle: .headline)]))
-//        titleLabel.attributedText = attr
-//        titleLabel.textColor = .label
-//        
-//        amountLabel.text = amt
-//        amountLabel.textColor = .systemRed
-//        iconLabel.text = "⚖️"
-//    }
-//    
-//    func configureSettled() {
-//        iconLabel.text = "✅"
-//        titleLabel.text = "All members are settled equally."
-//        titleLabel.textColor = .systemGreen
-//        amountLabel.text = ""
-//        settleButton.isHidden = true
-//    }
-//    
-//    func showSettleButton(_ show: Bool) {
-//        settleButton.isHidden = !show
-//    }
-//    
-//    @objc private func settleTapped() {
-//        onMarkSettled?()
-//    }
-//}
 class SettlementCell: UITableViewCell {
     
     static let reuseID = "SettlementCell"
@@ -1320,13 +1234,6 @@ class MemberStatCell: UITableViewCell {
     }
     required init?(coder: NSCoder) { fatalError() }
     
-//    func configure(name: String, invested: Double, returned: Double) {
-//        nameLabel.text = name
-//        let inv = CurrencyFormatter.format(invested, showDecimals: true)
-//        let ret = CurrencyFormatter.format(returned, showDecimals: true)
-//        let net = invested - returned
-//        detailLabel.text = "In: \(inv)  ·  Out: \(ret)  ·  Net: \(CurrencyFormatter.formatSigned(net, showDecimals: true))"
-//    }
     func configure(name: String, invested: Double, returned: Double, net: Double) {
         nameLabel.text = name
         let inv = CurrencyFormatter.format(invested, showDecimals: true)
