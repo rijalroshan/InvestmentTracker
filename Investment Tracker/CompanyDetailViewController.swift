@@ -42,11 +42,31 @@ class CompanyDetailViewController: UIViewController {
         view.backgroundColor = .systemGroupedBackground
         navigationItem.largeTitleDisplayMode = .never
         
-        navigationItem.rightBarButtonItem = UIBarButtonItem(
+//        navigationItem.rightBarButtonItem = UIBarButtonItem(
+//            barButtonSystemItem: .add,
+//            target: self,
+//            action: #selector(addTransactionTapped)
+//        )
+        // + Add Transaction button
+        let addButton = UIBarButtonItem(
             barButtonSystemItem: .add,
             target: self,
             action: #selector(addTransactionTapped)
         )
+        
+        // ⋯ Menu button
+        let menu = UIMenu(children: [
+            UIAction(title: "Edit Company", image: UIImage(systemName: "pencil")) { [weak self] _ in
+                self?.editCompanyTapped()
+            },
+            UIAction(title: "Delete Company", image: UIImage(systemName: "trash"),
+                     attributes: .destructive) { [weak self] _ in
+                         self?.deleteCompanyTapped()
+                     }
+        ])
+        let menuButton = UIBarButtonItem(image: UIImage(systemName: "ellipsis.circle"), menu: menu)
+        
+        navigationItem.rightBarButtonItems = [addButton, menuButton]
         
         tableView.dataSource = self
         tableView.delegate = self
@@ -66,6 +86,35 @@ class CompanyDetailViewController: UIViewController {
             tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             tableView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
         ])
+    }
+    
+    @objc private func editCompanyTapped() {
+        let editVC = EditCompanyViewController()
+        editVC.company = company
+        editVC.onSave = { [weak self] in
+            guard let self = self else { return }
+            self.title = self.company.name
+            self.reloadData()
+        }
+        present(UINavigationController(rootViewController: editVC), animated: true)
+    }
+    
+    @objc private func deleteCompanyTapped() {
+        let alert = UIAlertController(
+            title: "Delete \(company.name ?? "Company")?",
+            message: "All members and transactions for this company will be removed.",
+            preferredStyle: .alert
+        )
+        let cancel = UIAlertAction(title: "Cancel", style: .cancel)
+        cancel.setValue(UIColor.systemRed, forKey: "titleTextColor")
+        alert.addAction(cancel)
+        alert.addAction(UIAlertAction(title: "Delete", style: .destructive) { [weak self] _ in
+            guard let self = self else { return }
+            self.context.delete(self.company)
+            CoreDataManager.save()
+            self.navigationController?.popViewController(animated: true)
+        })
+        present(alert, animated: true)
     }
     
     override func viewWillAppear(_ animated: Bool) {
