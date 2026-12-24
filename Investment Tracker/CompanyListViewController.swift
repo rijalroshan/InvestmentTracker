@@ -75,6 +75,10 @@ class CompanyListViewController: UIViewController {
     
     // MARK: - Lifecycle
     
+    func reloadCompanies() {
+        fetchCompanies()
+    }
+    
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .systemBackground
@@ -107,6 +111,17 @@ class CompanyListViewController: UIViewController {
         
         setupTableView()
         setupEmptyState()
+        
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(appBecameActive),
+            name: UIApplication.didBecomeActiveNotification,
+            object: nil
+        )
+    }
+    
+    @objc private func appBecameActive() {
+        fetchCompanies()
     }
     
     @objc private func settingsTapped() {
