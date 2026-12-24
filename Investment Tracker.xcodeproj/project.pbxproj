@@ -15,6 +15,7 @@
 		209FC4D330DD3CFD00A3CCDD /* SettingsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 209FC4D230DD3CFD00A3CCDD /* SettingsViewController.swift */; };
 		209FC4D530DD3E7200A3CCDD /* OnboardingViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 209FC4D430DD3E7200A3CCDD /* OnboardingViewController.swift */; };
 		209FC4D730DD3EA400A3CCDD /* SampleDataLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 209FC4D630DD3EA400A3CCDD /* SampleDataLoader.swift */; };
+		209FC4D930DD46AD00A3CCDD /* CompanyChartsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 209FC4D830DD46AD00A3CCDD /* CompanyChartsViewController.swift */; };
 		20FEE0DC30DBC06F00EC3CCF /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 20FEE0CF30DBC06F00EC3CCF /* Assets.xcassets */; };
 		20FEE0DE30DBC06F00EC3CCF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 20FEE0D530DBC06F00EC3CCF /* LaunchScreen.storyboard */; };
 		20FEE0DF30DBC06F00EC3CCF /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 20FEE0D630DBC06F00EC3CCF /* Main.storyboard */; };
@@ -39,6 +40,7 @@
 		209FC4D230DD3CFD00A3CCDD /* SettingsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViewController.swift; sourceTree = "<group>"; };
 		209FC4D430DD3E7200A3CCDD /* OnboardingViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingViewController.swift; sourceTree = "<group>"; };
 		209FC4D630DD3EA400A3CCDD /* SampleDataLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleDataLoader.swift; sourceTree = "<group>"; };
+		209FC4D830DD46AD00A3CCDD /* CompanyChartsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanyChartsViewController.swift; sourceTree = "<group>"; };
 		20FEE0A130DB900200EC3CCF /* PartLedger.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PartLedger.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		20FEE0CC30DBC06F00EC3CCF /* AddCompanyViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddCompanyViewController.swift; sourceTree = "<group>"; };
 		20FEE0CD30DBC06F00EC3CCF /* AddTransactionViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddTransactionViewController.swift; sourceTree = "<group>"; };
@@ -92,6 +94,7 @@
 				20FEE0CC30DBC06F00EC3CCF /* AddCompanyViewController.swift */,
 				20FEE0CD30DBC06F00EC3CCF /* AddTransactionViewController.swift */,
 				209FC4D030DD3CCA00A3CCDD /* BiometricLockViewController.swift */,
+				209FC4D830DD46AD00A3CCDD /* CompanyChartsViewController.swift */,
 				20FEE0D030DBC06F00EC3CCF /* CompanyDetailViewController.swift */,
 				20FEE0D130DBC06F00EC3CCF /* CompanyListViewController.swift */,
 				209FC4C830DD040600A3CCDD /* EditCompanyViewController.swift */,
@@ -188,6 +191,7 @@
 			files = (
 				20FEE0E030DBC06F00EC3CCF /* AddCompanyViewController.swift in Sources */,
 				209FC4C730DCF6D300A3CCDD /* CurrencyFormatter.swift in Sources */,
+				209FC4D930DD46AD00A3CCDD /* CompanyChartsViewController.swift in Sources */,
 				209FC4D730DD3EA400A3CCDD /* SampleDataLoader.swift in Sources */,
 				209FC4CF30DD3CA900A3CCDD /* BiometricAuthManager.swift in Sources */,
 				209FC4D530DD3E7200A3CCDD /* OnboardingViewController.swift in Sources */,

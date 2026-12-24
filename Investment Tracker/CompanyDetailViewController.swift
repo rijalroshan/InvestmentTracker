@@ -82,6 +82,12 @@ class CompanyDetailViewController: UIViewController {
             image: UIImage(systemName: "square.and.arrow.up"),
             menu: shareMenu
         )
+        let chartsButton = UIBarButtonItem(
+            image: UIImage(systemName: "chart.bar.xaxis"),
+            style: .plain,
+            target: self,
+            action: #selector(openChartsTapped)
+        )
         
         // ⋯ Menu button
         let menu = UIMenu(children: [
@@ -95,7 +101,7 @@ class CompanyDetailViewController: UIViewController {
         ])
         let menuButton = UIBarButtonItem(image: UIImage(systemName: "ellipsis.circle"), menu: menu)
         
-        navigationItem.rightBarButtonItems = [addButton, shareButton, menuButton]
+        navigationItem.rightBarButtonItems = [addButton, shareButton, chartsButton, menuButton]
         
         // Search controller
         searchController.searchResultsUpdater = self
@@ -128,6 +134,12 @@ class CompanyDetailViewController: UIViewController {
             tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             tableView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
         ])
+    }
+    
+    @objc private func openChartsTapped() {
+        let vc = CompanyChartsViewController()
+        vc.company = company
+        navigationController?.pushViewController(vc, animated: true)
     }
     
     private func exportCSV() {
