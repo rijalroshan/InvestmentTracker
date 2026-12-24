@@ -97,3 +97,36 @@ enum SampleDataLoader {
         return count
     }
 }
+
+class PaddedTextField: UITextField {
+    
+    var textInsets = UIEdgeInsets(top: 0, left: 12, bottom: 0, right: 12)
+    var leftViewSpacing: CGFloat = 8 // gap between leftView and text
+    
+    override func textRect(forBounds bounds: CGRect) -> CGRect {
+        let base = super.textRect(forBounds: bounds)
+        return base.inset(by: adjustedInsets(for: base))
+    }
+    
+    override func editingRect(forBounds bounds: CGRect) -> CGRect {
+        let base = super.editingRect(forBounds: bounds)
+        return base.inset(by: adjustedInsets(for: base))
+    }
+    
+    override func placeholderRect(forBounds bounds: CGRect) -> CGRect {
+        let base = super.placeholderRect(forBounds: bounds)
+        return base.inset(by: adjustedInsets(for: base))
+    }
+    
+    override func leftViewRect(forBounds bounds: CGRect) -> CGRect {
+        var rect = super.leftViewRect(forBounds: bounds)
+        rect.origin.x += textInsets.left - 12 // keep existing leftView origin but honor inset
+        return rect
+    }
+    
+    private func adjustedInsets(for rect: CGRect) -> UIEdgeInsets {
+        // Left text inset already accounts for the leftView width + spacing
+        let leftPadding = (leftView != nil) ? textInsets.left + leftViewSpacing : textInsets.left
+        return UIEdgeInsets(top: 0, left: leftPadding, bottom: 0, right: textInsets.right)
+    }
+}
