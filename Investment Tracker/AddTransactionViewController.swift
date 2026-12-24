@@ -29,7 +29,31 @@ class AddTransactionViewController: UIViewController {
     private let memberField: UITextField = {
         let tf = UITextField()
         tf.placeholder = "Select member"
-        tf.borderStyle = .roundedRect
+        tf.applyCardStyle()
+        
+        // Left icon container with padding
+        let leftContainer = UIView(frame: CGRect(x: 0, y: 0, width: 52, height: 52))
+        let personIcon = UIImageView(image: UIImage(systemName: "person.fill"))
+        personIcon.tintColor = .systemBlue
+        personIcon.contentMode = .scaleAspectFit
+        personIcon.frame = CGRect(x: 16, y: 16, width: 20, height: 20)
+        leftContainer.addSubview(personIcon)
+        tf.leftView = leftContainer
+        tf.leftViewMode = .always
+        
+        // Right chevron container with padding
+        let rightContainer = UIView(frame: CGRect(x: 0, y: 0, width: 44, height: 52))
+        let chevron = UIImageView(image: UIImage(
+            systemName: "chevron.up.chevron.down",
+            withConfiguration: UIImage.SymbolConfiguration(pointSize: 13, weight: .semibold)
+        ))
+        chevron.tintColor = .tertiaryLabel
+        chevron.contentMode = .scaleAspectFit
+        chevron.frame = CGRect(x: 8, y: 18, width: 20, height: 16)
+        rightContainer.addSubview(chevron)
+        tf.rightView = rightContainer
+        tf.rightViewMode = .always
+        
         tf.tintColor = .clear
         tf.translatesAutoresizingMaskIntoConstraints = false
         return tf
@@ -38,6 +62,10 @@ class AddTransactionViewController: UIViewController {
     private let typeControl: UISegmentedControl = {
         let sc = UISegmentedControl(items: ["Invest", "Return"])
         sc.selectedSegmentIndex = 0
+        sc.selectedSegmentTintColor = .systemBlue
+        sc.setTitleTextAttributes([.foregroundColor: UIColor.white,
+                                   .font: UIFont.systemFont(ofSize: 15, weight: .semibold)], for: .selected)
+        sc.setTitleTextAttributes([.font: UIFont.systemFont(ofSize: 15, weight: .medium)], for: .normal)
         sc.translatesAutoresizingMaskIntoConstraints = false
         return sc
     }()
@@ -45,19 +73,42 @@ class AddTransactionViewController: UIViewController {
     private let amountField: UITextField = {
         let tf = UITextField()
         tf.placeholder = "Amount"
-        tf.borderStyle = .roundedRect
+        tf.applyCardStyle()   // styling only — no icon arg
+        
+        // Left icon container with padding
+        let leftContainer = UIView(frame: CGRect(x: 0, y: 0, width: 56, height: 52))
+        let icon = UIImageView(image: UIImage(
+            systemName: "banknote.fill",
+            withConfiguration: UIImage.SymbolConfiguration(pointSize: 18, weight: .semibold)
+        ))
+        icon.tintColor = .systemBlue
+        icon.contentMode = .scaleAspectFit
+        icon.frame = CGRect(x: 16, y: 17, width: 22, height: 18)
+        leftContainer.addSubview(icon)
+        tf.leftView = leftContainer
+        tf.leftViewMode = .always
+        
+        // Font
+        let base = UIFont.systemFont(ofSize: 24, weight: .bold)
+        tf.font = base.fontDescriptor.withDesign(.rounded)
+            .map { UIFont(descriptor: $0, size: 24) } ?? base
+        
         tf.keyboardType = .decimalPad
         tf.translatesAutoresizingMaskIntoConstraints = false
         return tf
     }()
     
     private let categoryButton: UIButton = {
-        var config = UIButton.Configuration.gray()
+        var config = UIButton.Configuration.filled()
         config.title = "Misc"
-        config.image = UIImage(systemName: "chevron.down")
+        config.image = UIImage(systemName: "chevron.up.chevron.down",
+                               withConfiguration: UIImage.SymbolConfiguration(pointSize: 13, weight: .semibold))
         config.imagePlacement = .trailing
         config.imagePadding = 8
-        config.cornerStyle = .medium
+        config.cornerStyle = .fixed
+        config.background.cornerRadius = 14
+        config.baseBackgroundColor = .secondarySystemGroupedBackground
+        config.contentInsets = NSDirectionalEdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16)
         config.baseForegroundColor = .label
         let b = UIButton(configuration: config)
         b.contentHorizontalAlignment = .fill
@@ -68,10 +119,9 @@ class AddTransactionViewController: UIViewController {
     private let descTextView: UITextView = {
         let tv = UITextView()
         tv.font = .preferredFont(forTextStyle: .body)
-        tv.backgroundColor = .clear
-        tv.layer.cornerRadius = 6
-        tv.layer.borderWidth = 1
-        tv.layer.borderColor = UIColor.systemGray5.cgColor
+        tv.backgroundColor = .secondarySystemGroupedBackground
+        tv.layer.cornerRadius = 14
+        tv.layer.cornerCurve = .continuous
         tv.textContainerInset = UIEdgeInsets(top: 10, left: 6, bottom: 10, right: 6)
         tv.isScrollEnabled = false
         tv.autocorrectionType = .no
@@ -111,10 +161,11 @@ class AddTransactionViewController: UIViewController {
         config.title = "Attach Receipt"
         config.image = UIImage(systemName: "photo.badge.plus")
         config.imagePadding = 8
-        config.cornerStyle = .medium
+        config.cornerStyle = .fixed
+        config.background.cornerRadius = 14
         config.baseForegroundColor = .systemBlue
         config.baseBackgroundColor = .systemBlue
-        config.contentInsets = NSDirectionalEdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16)
+        config.contentInsets = NSDirectionalEdgeInsets(top: 16, leading: 16, bottom: 16, trailing: 16)
         let b = UIButton(configuration: config)
         b.translatesAutoresizingMaskIntoConstraints = false
         return b
@@ -125,10 +176,14 @@ class AddTransactionViewController: UIViewController {
     private let removeImageButton = UIButton(type: .system)
     
     private let deleteButton: UIButton = {
-        let b = UIButton(type: .system)
-        b.setTitle("Delete Transaction", for: .normal)
-        b.setTitleColor(.systemRed, for: .normal)
-        b.titleLabel?.font = .preferredFont(forTextStyle: .body)
+        var config = UIButton.Configuration.tinted()
+        config.title = "Delete Transaction"
+        config.image = UIImage(systemName: "trash")
+        config.imagePadding = 8
+        config.cornerStyle = .capsule
+        config.baseForegroundColor = .systemRed
+        config.baseBackgroundColor = .systemRed
+        let b = UIButton(configuration: config)
         b.translatesAutoresizingMaskIntoConstraints = false
         return b
     }()
@@ -140,7 +195,7 @@ class AddTransactionViewController: UIViewController {
     
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = .systemGroupedBackground
         
         title = existingTransaction == nil ? "Add Transaction" : "Edit Transaction"
         navigationItem.largeTitleDisplayMode = .never
@@ -202,9 +257,8 @@ class AddTransactionViewController: UIViewController {
     
     private func setupAttachmentUI() {
         imagePreviewContainer.translatesAutoresizingMaskIntoConstraints = false
-        imagePreviewContainer.layer.cornerRadius = 10
-        imagePreviewContainer.layer.borderWidth = 1
-        imagePreviewContainer.layer.borderColor = UIColor.systemGray5.cgColor
+        imagePreviewContainer.layer.cornerRadius = 14
+        imagePreviewContainer.layer.cornerCurve = .continuous
         imagePreviewContainer.clipsToBounds = true
         
         imagePreview.contentMode = .scaleAspectFill
@@ -240,19 +294,42 @@ class AddTransactionViewController: UIViewController {
         
         attachmentContainer.addArrangedSubview(addImageButton)
         attachmentContainer.addArrangedSubview(imagePreviewContainer)
+        addImageButton.widthAnchor.constraint(equalTo: attachmentContainer.widthAnchor).isActive = true
     }
     
     private func setupLayout() {
         func group(_ label: String, _ field: UIView) -> UIStackView {
             let s = UIStackView(arrangedSubviews: [makeLabel(label), field])
             s.axis = .vertical
-            s.spacing = 4
+            s.spacing = 8
             return s
         }
         
         let attachmentGroup = UIStackView(arrangedSubviews: [makeLabel("Receipt Photo"), attachmentContainer])
         attachmentGroup.axis = .vertical
-        attachmentGroup.spacing = 4
+        attachmentGroup.spacing = 8
+        
+        // Date picker sits in its own card
+        let dateCard = UIView()
+        dateCard.backgroundColor = .secondarySystemGroupedBackground
+        dateCard.layer.cornerRadius = 14
+        dateCard.layer.cornerCurve = .continuous
+        
+        let calendarIcon = UIImageView(image: UIImage(systemName: "calendar"))
+        calendarIcon.tintColor = .systemBlue
+        calendarIcon.contentMode = .center
+        calendarIcon.translatesAutoresizingMaskIntoConstraints = false
+        
+        dateCard.addSubview(calendarIcon)
+        dateCard.addSubview(datePicker)
+        NSLayoutConstraint.activate([
+            dateCard.heightAnchor.constraint(equalToConstant: 52),
+            calendarIcon.leadingAnchor.constraint(equalTo: dateCard.leadingAnchor),
+            calendarIcon.widthAnchor.constraint(equalToConstant: 48),
+            calendarIcon.centerYAnchor.constraint(equalTo: dateCard.centerYAnchor),
+            datePicker.trailingAnchor.constraint(equalTo: dateCard.trailingAnchor, constant: -12),
+            datePicker.centerYAnchor.constraint(equalTo: dateCard.centerYAnchor)
+        ])
         
         let stack = UIStackView(arrangedSubviews: [
             group("Member", memberField),
@@ -260,11 +337,11 @@ class AddTransactionViewController: UIViewController {
             group("Amount", amountField),
             group("Category", categoryButton),
             group("Description", descTextView),
-            group("Date", datePicker),
+            group("Date", dateCard),
             attachmentGroup
         ])
         stack.axis = .vertical
-        stack.spacing = 16
+        stack.spacing = 20
         stack.translatesAutoresizingMaskIntoConstraints = false
         
         let scrollView = UIScrollView()
@@ -296,14 +373,15 @@ class AddTransactionViewController: UIViewController {
             stack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
             stack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -20),
             
-            memberField.heightAnchor.constraint(equalToConstant: 44),
-            typeControl.heightAnchor.constraint(equalToConstant: 36),
-            amountField.heightAnchor.constraint(equalToConstant: 44),
-            categoryButton.heightAnchor.constraint(equalToConstant: 40),
+            memberField.heightAnchor.constraint(equalToConstant: 52),
+            typeControl.heightAnchor.constraint(equalToConstant: 42),
+            amountField.heightAnchor.constraint(equalToConstant: 64),
+            categoryButton.heightAnchor.constraint(equalToConstant: 52),
             
             deleteButton.topAnchor.constraint(equalTo: stack.bottomAnchor, constant: 32),
-            deleteButton.centerXAnchor.constraint(equalTo: contentView.centerXAnchor),
-            deleteButton.heightAnchor.constraint(equalToConstant: 44),
+            deleteButton.leadingAnchor.constraint(equalTo: stack.leadingAnchor),
+            deleteButton.trailingAnchor.constraint(equalTo: stack.trailingAnchor),
+            deleteButton.heightAnchor.constraint(equalToConstant: 50),
             deleteButton.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -32)
         ])
         
@@ -313,7 +391,7 @@ class AddTransactionViewController: UIViewController {
     
     private func makeLabel(_ text: String) -> UILabel {
         let l = UILabel()
-        l.font = .preferredFont(forTextStyle: .caption1)
+        l.font = .systemFont(ofSize: 13, weight: .semibold)
         l.textColor = .secondaryLabel
         l.text = text.uppercased()
         return l
@@ -483,5 +561,42 @@ extension AddTransactionViewController: UIImagePickerControllerDelegate, UINavig
     }
     func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
         picker.dismiss(animated: true)
+    }
+}
+
+// MARK: - Field Styling
+
+private extension UITextField {
+    func applyCardStyle(icon: String) {
+        borderStyle = .none
+        backgroundColor = .secondarySystemGroupedBackground
+        layer.cornerRadius = 14
+        layer.cornerCurve = .continuous
+        
+        let iconView = UIImageView(image: UIImage(systemName: icon))
+        iconView.tintColor = .systemBlue
+        iconView.contentMode = .center
+        iconView.frame = CGRect(x: 0, y: 0, width: 48, height: 52)
+        leftView = iconView
+        leftViewMode = .always
+    }
+}
+
+extension UITextField {
+    func applyCardStyle(icon: String? = nil) {
+        borderStyle = .none
+        font = .preferredFont(forTextStyle: .body)
+        backgroundColor = .secondarySystemGroupedBackground
+        layer.cornerRadius = 12
+        layer.cornerCurve = .continuous
+        if let icon = icon {
+            // Deprecated path — only use if you don't set leftView manually
+            let iv = UIImageView(image: UIImage(systemName: icon))
+            iv.tintColor = .systemBlue
+            iv.contentMode = .center
+            iv.frame = CGRect(x: 0, y: 0, width: 52, height: 44)
+            leftView = iv
+            leftViewMode = .always
+        }
     }
 }

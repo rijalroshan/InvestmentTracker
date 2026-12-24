@@ -21,24 +21,33 @@ class BiometricLockViewController: UIViewController {
     
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = .systemGroupedBackground
         
         let biometry = BiometricAuthManager.biometryType
         
+        // Icon inside two soft concentric circles
+        let outerCircle = makeCircle(diameter: 168, alpha: 0.07)
+        let innerCircle = makeCircle(diameter: 120, alpha: 0.12)
+        
         iconView.image = UIImage(systemName: biometry.iconName,
-                                 withConfiguration: UIImage.SymbolConfiguration(pointSize: 56, weight: .regular))
+                                 withConfiguration: UIImage.SymbolConfiguration(pointSize: 52, weight: .medium))
         iconView.tintColor = .systemBlue
         iconView.contentMode = .scaleAspectFit
         iconView.translatesAutoresizingMaskIntoConstraints = false
         
+        outerCircle.addSubview(innerCircle)
+        outerCircle.addSubview(iconView)
+        
         titleLabel.text = "Investment Tracker is Locked"
-        titleLabel.font = .preferredFont(forTextStyle: .title2)
+        titleLabel.font = roundedFont(size: 26, weight: .bold, style: .title2)
+        titleLabel.adjustsFontForContentSizeCategory = true
         titleLabel.textColor = .label
         titleLabel.textAlignment = .center
         titleLabel.numberOfLines = 0
         
         subtitleLabel.text = "Authenticate with \(biometry.title) to view your records."
         subtitleLabel.font = .preferredFont(forTextStyle: .subheadline)
+        subtitleLabel.adjustsFontForContentSizeCategory = true
         subtitleLabel.textColor = .secondaryLabel
         subtitleLabel.textAlignment = .center
         subtitleLabel.numberOfLines = 0
@@ -46,32 +55,45 @@ class BiometricLockViewController: UIViewController {
         var config = UIButton.Configuration.filled()
         config.title = "Unlock with \(biometry.title)"
         config.image = UIImage(systemName: biometry.iconName)
-        config.imagePadding = 8
-        config.cornerStyle = .large
+        config.imagePadding = 10
+        config.cornerStyle = .capsule
         config.baseBackgroundColor = .systemBlue
         config.baseForegroundColor = .white
-        config.contentInsets = NSDirectionalEdgeInsets(top: 14, leading: 24, bottom: 14, trailing: 24)
+        config.contentInsets = NSDirectionalEdgeInsets(top: 16, leading: 24, bottom: 16, trailing: 24)
+        config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
+            var outgoing = incoming
+            outgoing.font = UIFont.preferredFont(forTextStyle: .headline)
+            return outgoing
+        }
         unlockButton.configuration = config
         unlockButton.translatesAutoresizingMaskIntoConstraints = false
         unlockButton.addTarget(self, action: #selector(unlockTapped), for: .touchUpInside)
         
-        let stack = UIStackView(arrangedSubviews: [iconView, titleLabel, subtitleLabel, unlockButton])
+        let stack = UIStackView(arrangedSubviews: [outerCircle, titleLabel, subtitleLabel])
         stack.axis = .vertical
         stack.alignment = .center
-        stack.spacing = 12
-        stack.setCustomSpacing(24, after: subtitleLabel)
+        stack.spacing = 10
+        stack.setCustomSpacing(32, after: outerCircle)
         stack.translatesAutoresizingMaskIntoConstraints = false
         
         view.addSubview(stack)
+        view.addSubview(unlockButton)
         NSLayoutConstraint.activate([
-            stack.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             stack.centerYAnchor.constraint(equalTo: view.centerYAnchor, constant: -40),
             stack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 32),
             stack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -32),
             
-            iconView.widthAnchor.constraint(equalToConstant: 72),
-            iconView.heightAnchor.constraint(equalToConstant: 72),
-            unlockButton.widthAnchor.constraint(greaterThanOrEqualToConstant: 220)
+            innerCircle.centerXAnchor.constraint(equalTo: outerCircle.centerXAnchor),
+            innerCircle.centerYAnchor.constraint(equalTo: outerCircle.centerYAnchor),
+            iconView.centerXAnchor.constraint(equalTo: outerCircle.centerXAnchor),
+            iconView.centerYAnchor.constraint(equalTo: outerCircle.centerYAnchor),
+            iconView.widthAnchor.constraint(equalToConstant: 64),
+            iconView.heightAnchor.constraint(equalToConstant: 64),
+            
+            // Button sits at the bottom, within thumb reach
+            unlockButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 24),
+            unlockButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -24),
+            unlockButton.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -20)
         ])
         
         // Auto-prompt on appear
@@ -96,5 +118,24 @@ class BiometricLockViewController: UIViewController {
                 self.subtitleLabel.text = "Authentication failed. Tap Unlock to try again."
             }
         }
+    }
+    
+    // MARK: - Styling Helpers
+    
+    private func makeCircle(diameter: CGFloat, alpha: CGFloat) -> UIView {
+        let circle = UIView()
+        circle.backgroundColor = UIColor.systemBlue.withAlphaComponent(alpha)
+        circle.layer.cornerRadius = diameter / 2
+        circle.translatesAutoresizingMaskIntoConstraints = false
+        circle.widthAnchor.constraint(equalToConstant: diameter).isActive = true
+        circle.heightAnchor.constraint(equalToConstant: diameter).isActive = true
+        return circle
+    }
+    
+    private func roundedFont(size: CGFloat, weight: UIFont.Weight, style: UIFont.TextStyle) -> UIFont {
+        let base = UIFont.systemFont(ofSize: size, weight: weight)
+        let font = base.fontDescriptor.withDesign(.rounded)
+            .map { UIFont(descriptor: $0, size: size) } ?? base
+        return UIFontMetrics(forTextStyle: style).scaledFont(for: font)
     }
 }
