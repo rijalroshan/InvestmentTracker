@@ -115,7 +115,11 @@ class TransactionDetailViewController: UIViewController {
         df.timeStyle = .none
         let dateRow = makeRow(title: "Date", value: df.string(from: transaction.date ?? Date()))
         
-        let detailsStack = UIStackView(arrangedSubviews: [memberRow, companyRow, descRow, dateRow])
+        let cat = (transaction.category ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let categoryRow = makeRow(title: "Category", value: cat.isEmpty ? "Misc" : cat)
+        
+//        let detailsStack = UIStackView(arrangedSubviews: [memberRow, companyRow, descRow, dateRow])
+        let detailsStack = UIStackView(arrangedSubviews: [memberRow, companyRow, categoryRow, descRow, dateRow])
         detailsStack.axis = .vertical
         detailsStack.spacing = 0
         detailsStack.translatesAutoresizingMaskIntoConstraints = false
@@ -192,6 +196,8 @@ class TransactionDetailViewController: UIViewController {
         deleteButton.addTarget(self, action: #selector(deleteTapped), for: .touchUpInside)
         
         content.addArrangedSubview(deleteButton)
+        
+        
     }
     
     private func makeRow(title: String, value: String, multiline: Bool = false) -> UIView {

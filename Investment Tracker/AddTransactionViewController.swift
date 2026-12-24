@@ -14,13 +14,12 @@
 //    
 //    var company: Company!
 //    var members: [Member] = []
-//    /// Pass an existing transaction to edit it; leave nil to add a new one.
 //    var existingTransaction: Transaction?
+//    var preselectedMember: Member?
+//    var onSave: (() -> Void)?
 //    
 //    private var selectedMember: Member?
-//    
-//    var onSave: (() -> Void)?
-//    var preselectedMember: Member?
+//    private var selectedImage: UIImage?
 //    
 //    // MARK: - UI Elements
 //    
@@ -28,7 +27,7 @@
 //        let tf = UITextField()
 //        tf.placeholder = "Select member"
 //        tf.borderStyle = .roundedRect
-//        tf.tintColor = .clear // hide blinking cursor since it's a picker
+//        tf.tintColor = .clear
 //        tf.translatesAutoresizingMaskIntoConstraints = false
 //        return tf
 //    }()
@@ -52,9 +51,9 @@
 //    private let descTextView: UITextView = {
 //        let tv = UITextView()
 //        tv.font = .preferredFont(forTextStyle: .body)
+//        tv.backgroundColor = .clear
 //        tv.layer.cornerRadius = 6
 //        tv.layer.borderWidth = 1
-//        tv.backgroundColor = .systemBackground
 //        tv.layer.borderColor = UIColor.systemGray5.cgColor
 //        tv.textContainerInset = UIEdgeInsets(top: 10, left: 6, bottom: 10, right: 6)
 //        tv.isScrollEnabled = false
@@ -81,6 +80,33 @@
 //        dp.translatesAutoresizingMaskIntoConstraints = false
 //        return dp
 //    }()
+//    
+//    // Image attachment views
+//    private let attachmentContainer: UIStackView = {
+//        let s = UIStackView()
+//        s.axis = .vertical
+//        s.spacing = 8
+//        s.alignment = .leading
+//        return s
+//    }()
+//    
+//    private let addImageButton: UIButton = {
+//        var config = UIButton.Configuration.tinted()
+//        config.title = "Attach Receipt"
+//        config.image = UIImage(systemName: "photo.badge.plus")
+//        config.imagePadding = 8
+//        config.cornerStyle = .medium
+//        config.baseForegroundColor = .systemBlue
+//        config.baseBackgroundColor = .systemBlue
+//        config.contentInsets = NSDirectionalEdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16)
+//        let b = UIButton(configuration: config)
+//        b.translatesAutoresizingMaskIntoConstraints = false
+//        return b
+//    }()
+//    
+//    private let imagePreviewContainer = UIView()
+//    private let imagePreview = UIImageView()
+//    private let removeImageButton = UIButton(type: .system)
 //    
 //    private let deleteButton: UIButton = {
 //        let b = UIButton(type: .system)
@@ -110,6 +136,7 @@
 //        
 //        setupPicker()
 //        setupDescriptionTextView()
+//        setupAttachmentUI()
 //        setupLayout()
 //        prefillIfEditing()
 //    }
@@ -128,7 +155,6 @@
 //        toolbar.sizeToFit()
 //        memberField.inputAccessoryView = toolbar
 //        
-//        // Dismiss keyboard when tapping outside
 //        let tap = UITapGestureRecognizer(target: self, action: #selector(dismissKeyboard))
 //        tap.cancelsTouchesInView = false
 //        view.addGestureRecognizer(tap)
@@ -136,16 +162,56 @@
 //    
 //    private func setupDescriptionTextView() {
 //        descTextView.delegate = self
-//        
 //        descTextView.addSubview(descPlaceholderLabel)
 //        NSLayoutConstraint.activate([
 //            descPlaceholderLabel.topAnchor.constraint(equalTo: descTextView.topAnchor, constant: 10),
 //            descPlaceholderLabel.leadingAnchor.constraint(equalTo: descTextView.leadingAnchor, constant: 11),
 //            descPlaceholderLabel.trailingAnchor.constraint(equalTo: descTextView.trailingAnchor, constant: -11)
 //        ])
-//        
-//        // Minimum height for the text view
 //        descTextView.heightAnchor.constraint(greaterThanOrEqualToConstant: 80).isActive = true
+//    }
+//    
+//    private func setupAttachmentUI() {
+//        imagePreviewContainer.translatesAutoresizingMaskIntoConstraints = false
+//        imagePreviewContainer.layer.cornerRadius = 10
+//        imagePreviewContainer.layer.borderWidth = 1
+//        imagePreviewContainer.layer.borderColor = UIColor.systemGray5.cgColor
+//        imagePreviewContainer.clipsToBounds = true
+//        
+//        imagePreview.contentMode = .scaleAspectFill
+//        imagePreview.clipsToBounds = true
+//        imagePreview.translatesAutoresizingMaskIntoConstraints = false
+//        
+//        removeImageButton.setImage(UIImage(systemName: "xmark.circle.fill"), for: .normal)
+//        removeImageButton.tintColor = .white
+//        removeImageButton.backgroundColor = UIColor.black.withAlphaComponent(0.5)
+//        removeImageButton.layer.cornerRadius = 14
+//        removeImageButton.translatesAutoresizingMaskIntoConstraints = false
+//        removeImageButton.addTarget(self, action: #selector(removeImageTapped), for: .touchUpInside)
+//        
+//        imagePreviewContainer.addSubview(imagePreview)
+//        imagePreviewContainer.addSubview(removeImageButton)
+//        
+//        NSLayoutConstraint.activate([
+//            imagePreviewContainer.widthAnchor.constraint(equalToConstant: 120),
+//            imagePreviewContainer.heightAnchor.constraint(equalToConstant: 120),
+//            imagePreview.topAnchor.constraint(equalTo: imagePreviewContainer.topAnchor),
+//            imagePreview.leadingAnchor.constraint(equalTo: imagePreviewContainer.leadingAnchor),
+//            imagePreview.trailingAnchor.constraint(equalTo: imagePreviewContainer.trailingAnchor),
+//            imagePreview.bottomAnchor.constraint(equalTo: imagePreviewContainer.bottomAnchor),
+//            
+//            removeImageButton.topAnchor.constraint(equalTo: imagePreviewContainer.topAnchor, constant: 4),
+//            removeImageButton.trailingAnchor.constraint(equalTo: imagePreviewContainer.trailingAnchor, constant: -4),
+//            removeImageButton.widthAnchor.constraint(equalToConstant: 28),
+//            removeImageButton.heightAnchor.constraint(equalToConstant: 28)
+//        ])
+//        
+//        imagePreviewContainer.isHidden = true
+//        
+//        addImageButton.addTarget(self, action: #selector(attachImageTapped), for: .touchUpInside)
+//        
+//        attachmentContainer.addArrangedSubview(addImageButton)
+//        attachmentContainer.addArrangedSubview(imagePreviewContainer)
 //    }
 //    
 //    private func setupLayout() {
@@ -156,32 +222,59 @@
 //            return s
 //        }
 //        
+//        let attachmentGroup = UIStackView(arrangedSubviews: [makeLabel("Receipt Photo"), attachmentContainer])
+//        attachmentGroup.axis = .vertical
+//        attachmentGroup.spacing = 4
+//        
 //        let stack = UIStackView(arrangedSubviews: [
 //            group("Member", memberField),
 //            group("Type", typeControl),
 //            group("Amount", amountField),
 //            group("Description", descTextView),
-//            group("Date", datePicker)
+//            group("Date", datePicker),
+//            attachmentGroup
 //        ])
 //        stack.axis = .vertical
 //        stack.spacing = 16
 //        stack.translatesAutoresizingMaskIntoConstraints = false
 //        
-//        view.addSubview(stack)
-//        view.addSubview(deleteButton)
+//        let scrollView = UIScrollView()
+//        scrollView.alwaysBounceVertical = true
+//        scrollView.keyboardDismissMode = .interactive
+//        scrollView.translatesAutoresizingMaskIntoConstraints = false
+//        
+//        let contentView = UIView()
+//        contentView.translatesAutoresizingMaskIntoConstraints = false
+//        
+//        view.addSubview(scrollView)
+//        scrollView.addSubview(contentView)
+//        contentView.addSubview(stack)
+//        contentView.addSubview(deleteButton)
 //        
 //        NSLayoutConstraint.activate([
-//            stack.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 20),
-//            stack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
-//            stack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
+//            scrollView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+//            scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+//            scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+//            scrollView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+//            
+//            contentView.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor),
+//            contentView.leadingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.leadingAnchor),
+//            contentView.trailingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.trailingAnchor),
+//            contentView.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor),
+//            contentView.widthAnchor.constraint(equalTo: scrollView.frameLayoutGuide.widthAnchor),
+//            
+//            stack.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 20),
+//            stack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
+//            stack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -20),
 //            
 //            memberField.heightAnchor.constraint(equalToConstant: 44),
 //            typeControl.heightAnchor.constraint(equalToConstant: 36),
 //            amountField.heightAnchor.constraint(equalToConstant: 44),
 //            
 //            deleteButton.topAnchor.constraint(equalTo: stack.bottomAnchor, constant: 32),
-//            deleteButton.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-//            deleteButton.heightAnchor.constraint(equalToConstant: 44)
+//            deleteButton.centerXAnchor.constraint(equalTo: contentView.centerXAnchor),
+//            deleteButton.heightAnchor.constraint(equalToConstant: 44),
+//            deleteButton.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -32)
 //        ])
 //        
 //        deleteButton.addTarget(self, action: #selector(deleteTapped), for: .touchUpInside)
@@ -207,6 +300,10 @@
 //            if let date = tx.date {
 //                datePicker.date = date
 //            }
+//            if let data = tx.imageData, let img = UIImage(data: data) {
+//                selectedImage = img
+//                showImagePreview(img)
+//            }
 //        } else if let preselected = preselectedMember {
 //            selectedMember = preselected
 //            memberField.text = preselected.name
@@ -219,6 +316,12 @@
 //        }
 //    }
 //    
+//    private func showImagePreview(_ image: UIImage) {
+//        imagePreview.image = image
+//        imagePreviewContainer.isHidden = false
+//        addImageButton.configuration?.title = "Change Receipt"
+//    }
+//    
 //    // MARK: - Actions
 //    
 //    @objc private func dismissKeyboard() {
@@ -227,6 +330,37 @@
 //    
 //    @objc private func cancelTapped() {
 //        dismiss(animated: true)
+//    }
+//    
+//    @objc private func attachImageTapped() {
+//        let sheet = UIAlertController(title: "Attach Receipt", message: nil, preferredStyle: .actionSheet)
+//        
+//        if UIImagePickerController.isSourceTypeAvailable(.camera) {
+//            sheet.addAction(UIAlertAction(title: "Take Photo", style: .default) { [weak self] _ in
+//                self?.presentPicker(sourceType: .camera)
+//            })
+//        }
+//        sheet.addAction(UIAlertAction(title: "Choose from Library", style: .default) { [weak self] _ in
+//            self?.presentPicker(sourceType: .photoLibrary)
+//        })
+//        sheet.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+//        present(sheet, animated: true)
+//    }
+//    
+//    private func presentPicker(sourceType: UIImagePickerController.SourceType) {
+//        guard UIImagePickerController.isSourceTypeAvailable(sourceType) else { return }
+//        let picker = UIImagePickerController()
+//        picker.sourceType = sourceType
+//        picker.delegate = self
+//        picker.allowsEditing = false
+//        present(picker, animated: true)
+//    }
+//    
+//    @objc private func removeImageTapped() {
+//        selectedImage = nil
+//        imagePreview.image = nil
+//        imagePreviewContainer.isHidden = true
+//        addImageButton.configuration?.title = "Attach Receipt"
 //    }
 //    
 //    @objc private func saveTapped() {
@@ -242,16 +376,16 @@
 //        
 //        let type = typeControl.selectedSegmentIndex == 0 ? "invest" : "return"
 //        let description = descTextView.text.trimmingCharacters(in: .whitespacesAndNewlines)
+//        let imageData = selectedImage?.jpegData(compressionQuality: 0.7)
 //        
 //        if let tx = existingTransaction {
-//            // Edit existing
 //            tx.member = member
 //            tx.type = type
 //            tx.amount = amount
 //            tx.itemDescription = description
 //            tx.date = datePicker.date
+//            tx.imageData = imageData
 //        } else {
-//            // Create new
 //            let tx = Transaction(context: context)
 //            tx.company = company
 //            tx.member = member
@@ -259,6 +393,7 @@
 //            tx.amount = amount
 //            tx.itemDescription = description
 //            tx.date = datePicker.date
+//            tx.imageData = imageData
 //        }
 //        
 //        CoreDataManager.save()
@@ -296,7 +431,6 @@
 //// MARK: - UITextViewDelegate
 //
 //extension AddTransactionViewController: UITextViewDelegate {
-//    
 //    func textViewDidChange(_ textView: UITextView) {
 //        descPlaceholderLabel.isHidden = !textView.text.isEmpty
 //    }
@@ -305,20 +439,33 @@
 //// MARK: - Member Picker
 //
 //extension AddTransactionViewController: UIPickerViewDataSource, UIPickerViewDelegate {
-//    
 //    func numberOfComponents(in pickerView: UIPickerView) -> Int { 1 }
-//    
 //    func pickerView(_ pickerView: UIPickerView, numberOfRowsInComponent component: Int) -> Int {
 //        members.count
 //    }
-//    
 //    func pickerView(_ pickerView: UIPickerView, titleForRow row: Int, forComponent component: Int) -> String? {
 //        members[row].name
 //    }
-//    
 //    func pickerView(_ pickerView: UIPickerView, didSelectRow row: Int, inComponent component: Int) {
 //        selectedMember = members[row]
 //        memberField.text = members[row].name
+//    }
+//}
+//
+//// MARK: - UIImagePickerControllerDelegate
+//
+//extension AddTransactionViewController: UIImagePickerControllerDelegate, UINavigationControllerDelegate {
+//    func imagePickerController(_ picker: UIImagePickerController,
+//                               didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
+//        if let img = info[.originalImage] as? UIImage {
+//            selectedImage = img
+//            showImagePreview(img)
+//        }
+//        picker.dismiss(animated: true)
+//    }
+//    
+//    func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
+//        picker.dismiss(animated: true)
 //    }
 //}
 
@@ -337,6 +484,9 @@ class AddTransactionViewController: UIViewController {
     
     private var selectedMember: Member?
     private var selectedImage: UIImage?
+    
+    private let categories = ["Equipment", "Construction", "Materials", "Sales", "Salary", "Misc"]
+    private var selectedCategory: String = "Misc"
     
     // MARK: - UI Elements
     
@@ -363,6 +513,20 @@ class AddTransactionViewController: UIViewController {
         tf.keyboardType = .decimalPad
         tf.translatesAutoresizingMaskIntoConstraints = false
         return tf
+    }()
+    
+    private let categoryButton: UIButton = {
+        var config = UIButton.Configuration.gray()
+        config.title = "Misc"
+        config.image = UIImage(systemName: "chevron.down")
+        config.imagePlacement = .trailing
+        config.imagePadding = 8
+        config.cornerStyle = .medium
+        config.baseForegroundColor = .label
+        let b = UIButton(configuration: config)
+        b.contentHorizontalAlignment = .fill
+        b.translatesAutoresizingMaskIntoConstraints = false
+        return b
     }()
     
     private let descTextView: UITextView = {
@@ -398,7 +562,6 @@ class AddTransactionViewController: UIViewController {
         return dp
     }()
     
-    // Image attachment views
     private let attachmentContainer: UIStackView = {
         let s = UIStackView()
         s.axis = .vertical
@@ -452,6 +615,7 @@ class AddTransactionViewController: UIViewController {
             barButtonSystemItem: .save, target: self, action: #selector(saveTapped))
         
         setupPicker()
+        setupCategoryMenu()
         setupDescriptionTextView()
         setupAttachmentUI()
         setupLayout()
@@ -475,6 +639,18 @@ class AddTransactionViewController: UIViewController {
         let tap = UITapGestureRecognizer(target: self, action: #selector(dismissKeyboard))
         tap.cancelsTouchesInView = false
         view.addGestureRecognizer(tap)
+    }
+    
+    private func setupCategoryMenu() {
+        let actions = categories.map { cat in
+            UIAction(title: cat, state: cat == selectedCategory ? .on : .off) { [weak self] _ in
+                self?.selectedCategory = cat
+                self?.categoryButton.configuration?.title = cat
+                self?.setupCategoryMenu() // refresh checkmarks
+            }
+        }
+        categoryButton.menu = UIMenu(children: actions)
+        categoryButton.showsMenuAsPrimaryAction = true
     }
     
     private func setupDescriptionTextView() {
@@ -524,7 +700,6 @@ class AddTransactionViewController: UIViewController {
         ])
         
         imagePreviewContainer.isHidden = true
-        
         addImageButton.addTarget(self, action: #selector(attachImageTapped), for: .touchUpInside)
         
         attachmentContainer.addArrangedSubview(addImageButton)
@@ -547,6 +722,7 @@ class AddTransactionViewController: UIViewController {
             group("Member", memberField),
             group("Type", typeControl),
             group("Amount", amountField),
+            group("Category", categoryButton),
             group("Description", descTextView),
             group("Date", datePicker),
             attachmentGroup
@@ -587,6 +763,7 @@ class AddTransactionViewController: UIViewController {
             memberField.heightAnchor.constraint(equalToConstant: 44),
             typeControl.heightAnchor.constraint(equalToConstant: 36),
             amountField.heightAnchor.constraint(equalToConstant: 44),
+            categoryButton.heightAnchor.constraint(equalToConstant: 40),
             
             deleteButton.topAnchor.constraint(equalTo: stack.bottomAnchor, constant: 32),
             deleteButton.centerXAnchor.constraint(equalTo: contentView.centerXAnchor),
@@ -614,8 +791,11 @@ class AddTransactionViewController: UIViewController {
             amountField.text = String(format: "%.2f", tx.amount)
             descTextView.text = tx.itemDescription ?? ""
             descPlaceholderLabel.isHidden = !descTextView.text.isEmpty
-            if let date = tx.date {
-                datePicker.date = date
+            if let date = tx.date { datePicker.date = date }
+            if let cat = tx.category, !cat.isEmpty {
+                selectedCategory = cat
+                categoryButton.configuration?.title = cat
+                setupCategoryMenu()
             }
             if let data = tx.imageData, let img = UIImage(data: data) {
                 selectedImage = img
@@ -641,17 +821,11 @@ class AddTransactionViewController: UIViewController {
     
     // MARK: - Actions
     
-    @objc private func dismissKeyboard() {
-        view.endEditing(true)
-    }
-    
-    @objc private func cancelTapped() {
-        dismiss(animated: true)
-    }
+    @objc private func dismissKeyboard() { view.endEditing(true) }
+    @objc private func cancelTapped() { dismiss(animated: true) }
     
     @objc private func attachImageTapped() {
         let sheet = UIAlertController(title: "Attach Receipt", message: nil, preferredStyle: .actionSheet)
-        
         if UIImagePickerController.isSourceTypeAvailable(.camera) {
             sheet.addAction(UIAlertAction(title: "Take Photo", style: .default) { [weak self] _ in
                 self?.presentPicker(sourceType: .camera)
@@ -669,7 +843,6 @@ class AddTransactionViewController: UIViewController {
         let picker = UIImagePickerController()
         picker.sourceType = sourceType
         picker.delegate = self
-        picker.allowsEditing = false
         present(picker, animated: true)
     }
     
@@ -702,6 +875,7 @@ class AddTransactionViewController: UIViewController {
             tx.itemDescription = description
             tx.date = datePicker.date
             tx.imageData = imageData
+            tx.category = selectedCategory
         } else {
             let tx = Transaction(context: context)
             tx.company = company
@@ -711,6 +885,7 @@ class AddTransactionViewController: UIViewController {
             tx.itemDescription = description
             tx.date = datePicker.date
             tx.imageData = imageData
+            tx.category = selectedCategory
         }
         
         CoreDataManager.save()
@@ -720,11 +895,9 @@ class AddTransactionViewController: UIViewController {
     
     @objc private func deleteTapped() {
         guard let tx = existingTransaction else { return }
-        let alert = UIAlertController(
-            title: "Delete Transaction?",
-            message: "This record will be permanently removed.",
-            preferredStyle: .alert
-        )
+        let alert = UIAlertController(title: "Delete Transaction?",
+                                      message: "This record will be permanently removed.",
+                                      preferredStyle: .alert)
         let cancel = UIAlertAction(title: "Cancel", style: .cancel)
         cancel.setValue(UIColor.systemRed, forKey: "titleTextColor")
         alert.addAction(cancel)
@@ -745,21 +918,15 @@ class AddTransactionViewController: UIViewController {
     }
 }
 
-// MARK: - UITextViewDelegate
-
 extension AddTransactionViewController: UITextViewDelegate {
     func textViewDidChange(_ textView: UITextView) {
         descPlaceholderLabel.isHidden = !textView.text.isEmpty
     }
 }
 
-// MARK: - Member Picker
-
 extension AddTransactionViewController: UIPickerViewDataSource, UIPickerViewDelegate {
     func numberOfComponents(in pickerView: UIPickerView) -> Int { 1 }
-    func pickerView(_ pickerView: UIPickerView, numberOfRowsInComponent component: Int) -> Int {
-        members.count
-    }
+    func pickerView(_ pickerView: UIPickerView, numberOfRowsInComponent component: Int) -> Int { members.count }
     func pickerView(_ pickerView: UIPickerView, titleForRow row: Int, forComponent component: Int) -> String? {
         members[row].name
     }
@@ -768,8 +935,6 @@ extension AddTransactionViewController: UIPickerViewDataSource, UIPickerViewDele
         memberField.text = members[row].name
     }
 }
-
-// MARK: - UIImagePickerControllerDelegate
 
 extension AddTransactionViewController: UIImagePickerControllerDelegate, UINavigationControllerDelegate {
     func imagePickerController(_ picker: UIImagePickerController,
@@ -780,7 +945,6 @@ extension AddTransactionViewController: UIImagePickerControllerDelegate, UINavig
         }
         picker.dismiss(animated: true)
     }
-    
     func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
         picker.dismiss(animated: true)
     }
