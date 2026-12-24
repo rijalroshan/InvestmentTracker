@@ -371,7 +371,7 @@ extension CompanyDetailViewController: UITableViewDataSource, UITableViewDelegat
             let s = memberSummaries[indexPath.row]
             cell.configure(name: s.name, invested: s.invested, returned: s.returned)
             cell.accessoryType = .detailButton
-            
+            cell.selectionStyle = .none
             return cell
             
         case 3:
@@ -392,39 +392,31 @@ extension CompanyDetailViewController: UITableViewDataSource, UITableViewDelegat
         }
     }
     
-//    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-//
-//        if indexPath.section == 2 {
-//            if members.isEmpty {
-//                addMemberTapped()
-//            } else {
-//                editMember(memberSummaries[indexPath.row].member)
-//            }
-//        }
-//    }
+
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         if indexPath.section == 2 {
             if members.isEmpty {
                 addMemberTapped()
-            } else {
-                editMember(memberSummaries[indexPath.row].member)
             }
+//            else {
+//                editMember(memberSummaries[indexPath.row].member)
+//            }
         } else if indexPath.section == 3, !transactions.isEmpty {
             openTransactionDetail(transactions[indexPath.row])
         }
     }
-    
-    func tableView(_ tableView: UITableView, accessoryButtonTappedForRowWith indexPath: IndexPath) {
-        if indexPath.section == 2, !members.isEmpty {
-            let member = memberSummaries[indexPath.row].member
-            let vc = MemberTransactionsViewController()
-            vc.member = member
-            vc.company = company
-            vc.members = members
-            vc.onChange = { [weak self] in self?.reloadData() }
-            navigationController?.pushViewController(vc, animated: true)
-        }
-    }
+//    
+//    func tableView(_ tableView: UITableView, accessoryButtonTappedForRowWith indexPath: IndexPath) {
+//        if indexPath.section == 2, !members.isEmpty {
+//            let member = memberSummaries[indexPath.row].member
+//            let vc = MemberTransactionsViewController()
+//            vc.member = member
+//            vc.company = company
+//            vc.members = members
+//            vc.onChange = { [weak self] in self?.reloadData() }
+//            navigationController?.pushViewController(vc, animated: true)
+//        }
+//    }
     
     func tableView(_ tableView: UITableView, canEditRowAt indexPath: IndexPath) -> Bool {
         if indexPath.section == 2 { return !members.isEmpty }
@@ -432,16 +424,71 @@ extension CompanyDetailViewController: UITableViewDataSource, UITableViewDelegat
         return false
     }
     
+//    func tableView(_ tableView: UITableView,
+//                   commit editingStyle: UITableViewCell.EditingStyle,
+//                   forRowAt indexPath: IndexPath) {
+//        guard editingStyle == .delete else { return }
+//        if indexPath.section == 2 {
+//            confirmDeleteMember(memberSummaries[indexPath.row].member)
+//        } else if indexPath.section == 3 {
+//            deleteTransaction(transactions[indexPath.row])
+//        }
+//    }
     func tableView(_ tableView: UITableView,
                    commit editingStyle: UITableViewCell.EditingStyle,
                    forRowAt indexPath: IndexPath) {
         guard editingStyle == .delete else { return }
-        if indexPath.section == 2 {
-            confirmDeleteMember(memberSummaries[indexPath.row].member)
-        } else if indexPath.section == 3 {
+        if indexPath.section == 3 {
             deleteTransaction(transactions[indexPath.row])
         }
     }
+    
+    func tableView(_ tableView: UITableView,
+                   trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath)
+    -> UISwipeActionsConfiguration? {
+        
+        // Only section 2 (Members) gets custom swipe actions
+        guard indexPath.section == 2, !members.isEmpty else { return nil }
+        
+        let member = memberSummaries[indexPath.row].member
+        
+        // Delete (red)
+        let delete = UIContextualAction(style: .destructive, title: "Delete") { [weak self] _, _, completion in
+            self?.confirmDeleteMember(member)
+            completion(true)
+        }
+//        delete.image = UIImage(systemName: "trash")
+        delete.image = UIImage(systemName: "trash")?.withTintColor(.white, renderingMode: .alwaysOriginal)
+        
+        // Edit (gray)
+        let edit = UIContextualAction(style: .normal, title: "Edit") { [weak self] _, _, completion in
+            self?.editMember(member)
+            completion(true)
+        }
+        edit.backgroundColor = .systemGray
+//        edit.image = UIImage(systemName: "pencil")
+        edit.image = UIImage(systemName: "pencil")?.withTintColor(.white, renderingMode: .alwaysOriginal)
+        
+        // Details (blue) — opens Member Transactions
+        let details = UIContextualAction(style: .normal, title: "Details") { [weak self] _, _, completion in
+            guard let self = self else { return }
+            let vc = MemberTransactionsViewController()
+            vc.member = member
+            vc.company = self.company
+            vc.members = self.members
+            vc.onChange = { [weak self] in self?.reloadData() }
+            self.navigationController?.pushViewController(vc, animated: true)
+            completion(true)
+        }
+        details.backgroundColor = .systemBlue
+//        details.image = UIImage(systemName: "info.circle")
+        details.image = UIImage(systemName: "info.circle")?.withTintColor(.white, renderingMode: .alwaysOriginal)
+        
+        let config = UISwipeActionsConfiguration(actions: [delete, edit, details])
+        config.performsFirstActionWithFullSwipe = false
+        return config
+    }
+    
 }
 
 // MARK: - Settlement Cell

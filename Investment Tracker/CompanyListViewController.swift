@@ -174,6 +174,46 @@ class CompanyListViewController: UIViewController {
         let nav = UINavigationController(rootViewController: addVC)
         present(nav, animated: true)
     }
+    
+    private func confirmDeleteCompany(_ company: Company) {
+        let alert = UIAlertController(
+            title: "Delete \(company.name ?? "Company")?",
+            message: "All members and transactions for this company will be removed.",
+            preferredStyle: .alert
+        )
+        let cancel = UIAlertAction(title: "Cancel", style: .cancel)
+        cancel.setValue(UIColor.systemRed, forKey: "titleTextColor")
+        alert.addAction(cancel)
+        alert.addAction(UIAlertAction(title: "Delete", style: .destructive) { [weak self] _ in
+            guard let self = self else { return }
+            self.context.delete(company)
+            CoreDataManager.save()
+            self.fetchCompanies()
+        })
+        present(alert, animated: true)
+    }
+    
+    private func showEditCompanyAlert(_ company: Company) {
+        let alert = UIAlertController(title: "Edit Company", message: nil, preferredStyle: .alert)
+        alert.addTextField { tf in
+            tf.text = company.name
+            tf.placeholder = "Company name"
+            tf.autocapitalizationType = .words
+            tf.autocorrectionType = .no
+        }
+        let cancel = UIAlertAction(title: "Cancel", style: .cancel)
+        cancel.setValue(UIColor.systemRed, forKey: "titleTextColor")
+        alert.addAction(cancel)
+        alert.addAction(UIAlertAction(title: "Save", style: .default) { [weak self] _ in
+            guard let self = self,
+                  let name = alert.textFields?.first?.text?.trimmingCharacters(in: .whitespaces),
+                  !name.isEmpty else { return }
+            company.name = name
+            CoreDataManager.save()
+            self.fetchCompanies()
+        })
+        present(alert, animated: true)
+    }
 }
 
 // MARK: - Table Data Source & Delegate
@@ -222,6 +262,37 @@ extension CompanyListViewController: UITableViewDataSource, UITableViewDelegate 
         })
         present(alert, animated: true)
     }
+    
+    // MARK: - Swipe Actions
+    
+    func tableView(_ tableView: UITableView,
+                   trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath)
+    -> UISwipeActionsConfiguration? {
+        
+        let company = companies[indexPath.row]
+        
+        // Delete (red)
+        let delete = UIContextualAction(style: .destructive, title: "Delete") { [weak self] _, _, completion in
+            self?.confirmDeleteCompany(company)
+            completion(true)
+        }
+//        delete.image = UIImage(systemName: "trash")
+        delete.image = UIImage(systemName: "trash")?.withTintColor(.white, renderingMode: .alwaysOriginal)
+        
+        // Edit (blue)
+        let edit = UIContextualAction(style: .normal, title: "Edit") { [weak self] _, _, completion in
+            self?.showEditCompanyAlert(company)
+            completion(true)
+        }
+        edit.backgroundColor = .systemBlue
+//        edit.image = UIImage(systemName: "pencil")
+        edit.image = UIImage(systemName: "pencil")?.withTintColor(.white, renderingMode: .alwaysOriginal)
+        
+        let config = UISwipeActionsConfiguration(actions: [delete, edit])
+        config.performsFirstActionWithFullSwipe = false
+        return config
+    }
+    
 }
 
 // MARK: - Company Cell
