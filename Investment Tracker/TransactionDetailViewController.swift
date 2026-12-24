@@ -118,7 +118,6 @@ class TransactionDetailViewController: UIViewController {
         let cat = (transaction.category ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         let categoryRow = makeRow(title: "Category", value: cat.isEmpty ? "Misc" : cat)
         
-//        let detailsStack = UIStackView(arrangedSubviews: [memberRow, companyRow, descRow, dateRow])
         let detailsStack = UIStackView(arrangedSubviews: [memberRow, companyRow, categoryRow, descRow, dateRow])
         detailsStack.axis = .vertical
         detailsStack.spacing = 0

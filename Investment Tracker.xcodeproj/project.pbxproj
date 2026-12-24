@@ -83,7 +83,6 @@
 				20FEE0CD30DBC06F00EC3CCF /* AddTransactionViewController.swift */,
 				20FEE0D030DBC06F00EC3CCF /* CompanyDetailViewController.swift */,
 				20FEE0D130DBC06F00EC3CCF /* CompanyListViewController.swift */,
-				20FEE0D230DBC06F00EC3CCF /* CoreDataManager.swift */,
 				209FC4C830DD040600A3CCDD /* EditCompanyViewController.swift */,
 				20FEE0E930DBD71000EC3CCF /* MemberTransactionsViewController.swift */,
 				20FEE0D830DBC06F00EC3CCF /* TransactionDetailViewController.swift */,
@@ -91,6 +90,7 @@
 				20FEE0D430DBC06F00EC3CCF /* Investment_Tracker.xcdatamodeld */,
 				20FEE0D530DBC06F00EC3CCF /* LaunchScreen.storyboard */,
 				20FEE0D630DBC06F00EC3CCF /* Main.storyboard */,
+				20FEE0D230DBC06F00EC3CCF /* CoreDataManager.swift */,
 				209FC4C630DCF6D300A3CCDD /* CurrencyFormatter.swift */,
 				209FC4CA30DD1E4500A3CCDD /* CompanyExporter.swift */,
 			);
