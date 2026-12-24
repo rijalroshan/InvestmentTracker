@@ -17,7 +17,7 @@ class CompanyListViewController: UIViewController {
     
     private let searchController = UISearchController(searchResultsController: nil)
     
-    private let tableView = UITableView(frame: .zero, style: .insetGrouped)
+    private let tableView = UITableView(frame: .zero, style: .plain)
     
     // MARK: - Empty State Views
     
@@ -28,11 +28,19 @@ class CompanyListViewController: UIViewController {
         return v
     }()
     
+    private let emptyIconBackgroundView: UIView = {
+        let v = UIView()
+        v.backgroundColor = UIColor.systemBlue.withAlphaComponent(0.12)
+        v.layer.cornerRadius = 60
+        v.translatesAutoresizingMaskIntoConstraints = false
+        return v
+    }()
+    
     private let emptyIconView: UIImageView = {
         let iv = UIImageView()
-        let config = UIImage.SymbolConfiguration(pointSize: 56, weight: .regular)
-        iv.image = UIImage(systemName: "building.2.crop.circle", withConfiguration: config)
-        iv.tintColor = .tertiaryLabel
+        let config = UIImage.SymbolConfiguration(pointSize: 48, weight: .medium)
+        iv.image = UIImage(systemName: "building.2.fill", withConfiguration: config)
+        iv.tintColor = .systemBlue
         iv.contentMode = .scaleAspectFit
         iv.translatesAutoresizingMaskIntoConstraints = false
         return iv
@@ -41,9 +49,11 @@ class CompanyListViewController: UIViewController {
     private let emptyTitleLabel: UILabel = {
         let l = UILabel()
         l.text = "No Companies Yet"
-        l.font = .preferredFont(forTextStyle: .title3)
+        l.font = .rounded(size: 22, weight: .bold, style: .title2)
+        l.adjustsFontForContentSizeCategory = true
         l.textColor = .label
         l.textAlignment = .center
+        l.numberOfLines = 0
         return l
     }()
     
@@ -51,6 +61,7 @@ class CompanyListViewController: UIViewController {
         let l = UILabel()
         l.text = "Add your first company to start\ntracking investments and partners."
         l.font = .preferredFont(forTextStyle: .subheadline)
+        l.adjustsFontForContentSizeCategory = true
         l.textColor = .secondaryLabel
         l.textAlignment = .center
         l.numberOfLines = 0
@@ -62,13 +73,17 @@ class CompanyListViewController: UIViewController {
         config.title = "Add Company"
         config.image = UIImage(systemName: "plus")
         config.imagePadding = 8
-        config.cornerStyle = .large
+        config.cornerStyle = .capsule
         config.baseBackgroundColor = .systemBlue
         config.baseForegroundColor = .white
-        config.contentInsets = NSDirectionalEdgeInsets(top: 14, leading: 24, bottom: 14, trailing: 24)
+        config.contentInsets = NSDirectionalEdgeInsets(top: 15, leading: 28, bottom: 15, trailing: 28)
+        config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
+            var outgoing = incoming
+            outgoing.font = UIFont.preferredFont(forTextStyle: .headline)
+            return outgoing
+        }
         
         let b = UIButton(configuration: config)
-        b.titleLabel?.font = .preferredFont(forTextStyle: .headline)
         b.translatesAutoresizingMaskIntoConstraints = false
         return b
     }()
@@ -81,7 +96,7 @@ class CompanyListViewController: UIViewController {
     
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = .systemGroupedBackground
         
         title = "Companies"
         navigationController?.navigationBar.prefersLargeTitles = true
@@ -140,7 +155,11 @@ class CompanyListViewController: UIViewController {
         tableView.delegate = self
         tableView.register(CompanyCell.self, forCellReuseIdentifier: CompanyCell.reuseID)
         tableView.rowHeight = UITableView.automaticDimension
-        tableView.estimatedRowHeight = 70
+        tableView.estimatedRowHeight = 160
+        tableView.backgroundColor = .systemGroupedBackground
+        tableView.separatorStyle = .none
+        tableView.contentInset = UIEdgeInsets(top: 6, left: 0, bottom: 16, right: 0)
+        tableView.keyboardDismissMode = .onDrag
         tableView.translatesAutoresizingMaskIntoConstraints = false
         
         view.addSubview(tableView)
@@ -153,16 +172,19 @@ class CompanyListViewController: UIViewController {
     }
     
     private func setupEmptyState() {
+        emptyIconBackgroundView.addSubview(emptyIconView)
+        
         let stack = UIStackView(arrangedSubviews: [
-            emptyIconView,
+            emptyIconBackgroundView,
             emptyTitleLabel,
             emptySubtitleLabel,
             emptyAddButton
         ])
         stack.axis = .vertical
         stack.alignment = .center
-        stack.spacing = 12
-        stack.setCustomSpacing(24, after: emptySubtitleLabel)
+        stack.spacing = 10
+        stack.setCustomSpacing(24, after: emptyIconBackgroundView)
+        stack.setCustomSpacing(28, after: emptySubtitleLabel)
         stack.translatesAutoresizingMaskIntoConstraints = false
         
         emptyStateView.addSubview(stack)
@@ -179,10 +201,15 @@ class CompanyListViewController: UIViewController {
             stack.leadingAnchor.constraint(equalTo: emptyStateView.leadingAnchor),
             stack.trailingAnchor.constraint(equalTo: emptyStateView.trailingAnchor),
             
+            emptyIconBackgroundView.widthAnchor.constraint(equalToConstant: 120),
+            emptyIconBackgroundView.heightAnchor.constraint(equalToConstant: 120),
+            
+            emptyIconView.centerXAnchor.constraint(equalTo: emptyIconBackgroundView.centerXAnchor),
+            emptyIconView.centerYAnchor.constraint(equalTo: emptyIconBackgroundView.centerYAnchor),
             emptyIconView.widthAnchor.constraint(equalToConstant: 72),
             emptyIconView.heightAnchor.constraint(equalToConstant: 72),
             
-            emptyAddButton.widthAnchor.constraint(greaterThanOrEqualToConstant: 200)
+            emptyAddButton.widthAnchor.constraint(greaterThanOrEqualToConstant: 220)
         ])
         
         emptyAddButton.addTarget(self, action: #selector(addCompanyTapped), for: .touchUpInside)
@@ -344,40 +371,148 @@ class CompanyCell: UITableViewCell {
     
     static let reuseID = "CompanyCell"
     
-    private let nameLabel: UILabel = {
+    private let cardView: UIView = {
+        let v = UIView()
+        v.backgroundColor = .secondarySystemGroupedBackground
+        v.layer.cornerRadius = 20
+        v.layer.cornerCurve = .continuous
+        v.layer.shadowColor = UIColor.black.cgColor
+        v.layer.shadowOpacity = 0.06
+        v.layer.shadowRadius = 10
+        v.layer.shadowOffset = CGSize(width: 0, height: 4)
+        v.translatesAutoresizingMaskIntoConstraints = false
+        return v
+    }()
+    
+    private let avatarLabel: UILabel = {
         let l = UILabel()
-        l.font = .preferredFont(forTextStyle: .headline)
-        l.textColor = .label
+        l.font = .rounded(size: 18, weight: .bold, style: .headline)
+        l.textAlignment = .center
+        l.adjustsFontSizeToFitWidth = true
+        l.layer.cornerRadius = 14
+        l.layer.cornerCurve = .continuous
+        l.clipsToBounds = true
+        l.translatesAutoresizingMaskIntoConstraints = false
         return l
     }()
     
-    private let subtitleLabel: UILabel = {
+    private let nameLabel: UILabel = {
         let l = UILabel()
-        l.font = .preferredFont(forTextStyle: .subheadline)
-        l.textColor = .secondaryLabel
+        l.font = .rounded(size: 18, weight: .semibold, style: .headline)
+        l.adjustsFontForContentSizeCategory = true
+        l.textColor = .label
         l.numberOfLines = 2
         return l
     }()
     
+    private let memberLabel: UILabel = {
+        let l = UILabel()
+        l.font = .preferredFont(forTextStyle: .footnote)
+        l.adjustsFontForContentSizeCategory = true
+        l.textColor = .secondaryLabel
+        return l
+    }()
+    
+    private let chevronView: UIImageView = {
+        let config = UIImage.SymbolConfiguration(pointSize: 13, weight: .semibold)
+        let iv = UIImageView(image: UIImage(systemName: "chevron.right", withConfiguration: config))
+        iv.tintColor = .tertiaryLabel
+        iv.setContentHuggingPriority(.required, for: .horizontal)
+        iv.setContentCompressionResistancePriority(.required, for: .horizontal)
+        return iv
+    }()
+    
+    private let separatorView: UIView = {
+        let v = UIView()
+        v.backgroundColor = .separator
+        return v
+    }()
+    
+    private let investedValueLabel = CompanyCell.makeValueLabel()
+    private let returnedValueLabel = CompanyCell.makeValueLabel()
+    private let netValueLabel = CompanyCell.makeValueLabel()
+    
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
-        accessoryType = .disclosureIndicator
-        
-        let stack = UIStackView(arrangedSubviews: [nameLabel, subtitleLabel])
-        stack.axis = .vertical
-        stack.spacing = 4
-        stack.translatesAutoresizingMaskIntoConstraints = false
-        
-        contentView.addSubview(stack)
-        NSLayoutConstraint.activate([
-            stack.leadingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.leadingAnchor),
-            stack.trailingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.trailingAnchor),
-            stack.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 12),
-            stack.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -12)
-        ])
+        selectionStyle = .none
+        backgroundColor = .clear
+        contentView.backgroundColor = .clear
+        setupViews()
     }
     
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+    
+    private func setupViews() {
+        let memberIcon = UIImageView(image: UIImage(
+            systemName: "person.2.fill",
+            withConfiguration: UIImage.SymbolConfiguration(pointSize: 11, weight: .medium)
+        ))
+        memberIcon.tintColor = .secondaryLabel
+        memberIcon.setContentHuggingPriority(.required, for: .horizontal)
+        
+        let memberStack = UIStackView(arrangedSubviews: [memberIcon, memberLabel])
+        memberStack.spacing = 6
+        memberStack.alignment = .center
+        
+        let titleStack = UIStackView(arrangedSubviews: [nameLabel, memberStack])
+        titleStack.axis = .vertical
+        titleStack.alignment = .leading
+        titleStack.spacing = 4
+        
+        let headerStack = UIStackView(arrangedSubviews: [avatarLabel, titleStack, chevronView])
+        headerStack.spacing = 12
+        headerStack.alignment = .center
+        
+        let statsStack = UIStackView(arrangedSubviews: [
+            makeStatColumn(title: "Invested", valueLabel: investedValueLabel),
+            makeStatColumn(title: "Returned", valueLabel: returnedValueLabel),
+            makeStatColumn(title: "Net", valueLabel: netValueLabel)
+        ])
+        statsStack.distribution = .fillEqually
+        statsStack.alignment = .top
+        statsStack.spacing = 8
+        
+        let mainStack = UIStackView(arrangedSubviews: [headerStack, separatorView, statsStack])
+        mainStack.axis = .vertical
+        mainStack.spacing = 14
+        mainStack.translatesAutoresizingMaskIntoConstraints = false
+        
+        contentView.addSubview(cardView)
+        cardView.addSubview(mainStack)
+        
+        NSLayoutConstraint.activate([
+            cardView.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 6),
+            cardView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -6),
+            cardView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
+            cardView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
+            
+            mainStack.topAnchor.constraint(equalTo: cardView.topAnchor, constant: 16),
+            mainStack.bottomAnchor.constraint(equalTo: cardView.bottomAnchor, constant: -16),
+            mainStack.leadingAnchor.constraint(equalTo: cardView.leadingAnchor, constant: 16),
+            mainStack.trailingAnchor.constraint(equalTo: cardView.trailingAnchor, constant: -16),
+            
+            avatarLabel.widthAnchor.constraint(equalToConstant: 48),
+            avatarLabel.heightAnchor.constraint(equalToConstant: 48),
+            
+            separatorView.heightAnchor.constraint(equalToConstant: 0.5)
+        ])
+    }
+    
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        contentView.layoutIfNeeded()
+        cardView.layer.shadowPath = UIBezierPath(
+            roundedRect: cardView.bounds,
+            cornerRadius: cardView.layer.cornerRadius
+        ).cgPath
+    }
+    
+    override func setHighlighted(_ highlighted: Bool, animated: Bool) {
+        super.setHighlighted(highlighted, animated: animated)
+        UIView.animate(withDuration: 0.2, delay: 0, options: [.beginFromCurrentState, .allowUserInteraction]) {
+            self.cardView.transform = highlighted ? CGAffineTransform(scaleX: 0.97, y: 0.97) : .identity
+        }
+    }
     
     func configure(with company: Company, context: NSManagedObjectContext) {
         nameLabel.text = company.name
@@ -391,10 +526,56 @@ class CompanyCell: UITableViewCell {
         let retStr = CurrencyFormatter.format(returned, showDecimals: false)
         let netStr = CurrencyFormatter.formatSigned(net, showDecimals: false)
         
-        let line1 = "\(memberCount) \(memberCount == 1 ? "member" : "members")  ·  Net: \(netStr)"
-        let line2 = "Invested: \(invStr)  ·  Returned: \(retStr)"
+        memberLabel.text = "\(memberCount) \(memberCount == 1 ? "member" : "members")"
+        investedValueLabel.text = invStr
+        returnedValueLabel.text = retStr
+        netValueLabel.text = netStr
         
-        subtitleLabel.text = "\(line1)\n\(line2)"
+        // Net is invested minus returned, so a positive value is money not yet returned.
+        netValueLabel.textColor = net > 0 ? .systemOrange : (net < 0 ? .systemGreen : .label)
+        
+        configureAvatar(name: company.name ?? "")
+    }
+    
+    private func configureAvatar(name: String) {
+        let initials = name
+            .split(separator: " ")
+            .prefix(2)
+            .compactMap { $0.first }
+            .map { String($0) }
+            .joined()
+            .uppercased()
+        
+        let palette: [UIColor] = [.systemBlue, .systemIndigo, .systemPurple, .systemTeal, .systemPink, .systemOrange]
+        let seed = name.unicodeScalars.reduce(0) { $0 + Int($1.value) }
+        let color = palette[seed % palette.count]
+        
+        avatarLabel.text = initials.isEmpty ? "?" : initials
+        avatarLabel.textColor = color
+        avatarLabel.backgroundColor = color.withAlphaComponent(0.14)
+    }
+    
+    private func makeStatColumn(title: String, valueLabel: UILabel) -> UIStackView {
+        let titleLabel = UILabel()
+        titleLabel.text = title
+        titleLabel.font = .preferredFont(forTextStyle: .caption1)
+        titleLabel.adjustsFontForContentSizeCategory = true
+        titleLabel.textColor = .secondaryLabel
+        
+        let stack = UIStackView(arrangedSubviews: [titleLabel, valueLabel])
+        stack.axis = .vertical
+        stack.spacing = 4
+        return stack
+    }
+    
+    private static func makeValueLabel() -> UILabel {
+        let l = UILabel()
+        l.font = .rounded(size: 16, weight: .semibold, style: .callout)
+        l.adjustsFontForContentSizeCategory = true
+        l.textColor = .label
+        l.adjustsFontSizeToFitWidth = true
+        l.minimumScaleFactor = 0.6
+        return l
     }
     
     private func sumAmount(for company: Company, type: String, context: NSManagedObjectContext) -> Double {
@@ -412,4 +593,13 @@ class CompanyCell: UITableViewCell {
     }
 }
 
+// MARK: - Font Helper
 
+private extension UIFont {
+    static func rounded(size: CGFloat, weight: UIFont.Weight, style: UIFont.TextStyle) -> UIFont {
+        let base = UIFont.systemFont(ofSize: size, weight: weight)
+        let font = base.fontDescriptor.withDesign(.rounded)
+            .map { UIFont(descriptor: $0, size: size) } ?? base
+        return UIFontMetrics(forTextStyle: style).scaledFont(for: font)
+    }
+}
