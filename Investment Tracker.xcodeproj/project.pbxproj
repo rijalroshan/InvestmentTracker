@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		209FC4C730DCF6D300A3CCDD /* CurrencyFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 209FC4C630DCF6D300A3CCDD /* CurrencyFormatter.swift */; };
 		209FC4C930DD040600A3CCDD /* EditCompanyViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 209FC4C830DD040600A3CCDD /* EditCompanyViewController.swift */; };
+		209FC4CB30DD1E4500A3CCDD /* CompanyExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 209FC4CA30DD1E4500A3CCDD /* CompanyExporter.swift */; };
 		20FEE0DC30DBC06F00EC3CCF /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 20FEE0CF30DBC06F00EC3CCF /* Assets.xcassets */; };
 		20FEE0DE30DBC06F00EC3CCF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 20FEE0D530DBC06F00EC3CCF /* LaunchScreen.storyboard */; };
 		20FEE0DF30DBC06F00EC3CCF /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 20FEE0D630DBC06F00EC3CCF /* Main.storyboard */; };
@@ -27,6 +28,7 @@
 /* Begin PBXFileReference section */
 		209FC4C630DCF6D300A3CCDD /* CurrencyFormatter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CurrencyFormatter.swift; sourceTree = "<group>"; };
 		209FC4C830DD040600A3CCDD /* EditCompanyViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditCompanyViewController.swift; sourceTree = "<group>"; };
+		209FC4CA30DD1E4500A3CCDD /* CompanyExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanyExporter.swift; sourceTree = "<group>"; };
 		20FEE0A130DB900200EC3CCF /* PartLedger.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PartLedger.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		20FEE0CC30DBC06F00EC3CCF /* AddCompanyViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddCompanyViewController.swift; sourceTree = "<group>"; };
 		20FEE0CD30DBC06F00EC3CCF /* AddTransactionViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddTransactionViewController.swift; sourceTree = "<group>"; };
@@ -90,6 +92,7 @@
 				20FEE0D530DBC06F00EC3CCF /* LaunchScreen.storyboard */,
 				20FEE0D630DBC06F00EC3CCF /* Main.storyboard */,
 				209FC4C630DCF6D300A3CCDD /* CurrencyFormatter.swift */,
+				209FC4CA30DD1E4500A3CCDD /* CompanyExporter.swift */,
 			);
 			path = "Investment Tracker";
 			sourceTree = "<group>";
@@ -179,6 +182,7 @@
 				20FEE0E530DBC06F00EC3CCF /* CoreDataManager.swift in Sources */,
 				20FEE0E630DBC06F00EC3CCF /* Investment_Tracker.xcdatamodeld in Sources */,
 				20FEE0E730DBC06F00EC3CCF /* SceneDelegate.swift in Sources */,
+				209FC4CB30DD1E4500A3CCDD /* CompanyExporter.swift in Sources */,
 				20FEE0E830DBC06F00EC3CCF /* TransactionDetailViewController.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

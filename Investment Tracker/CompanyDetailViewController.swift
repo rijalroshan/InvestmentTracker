@@ -1089,11 +1089,45 @@ class CompanyDetailViewController: UIViewController {
         view.backgroundColor = .systemGroupedBackground
         navigationItem.largeTitleDisplayMode = .never
         
-        // + Add Transaction button
+//        // + Add Transaction button
+//        let addButton = UIBarButtonItem(
+//            barButtonSystemItem: .add,
+//            target: self,
+//            action: #selector(addTransactionTapped)
+//        )
+//        
+//        // ⋯ Menu button
+//        let menu = UIMenu(children: [
+//            UIAction(title: "Edit Company", image: UIImage(systemName: "pencil")) { [weak self] _ in
+//                self?.editCompanyTapped()
+//            },
+//            UIAction(title: "Delete Company", image: UIImage(systemName: "trash"),
+//                     attributes: .destructive) { [weak self] _ in
+//                         self?.deleteCompanyTapped()
+//                     }
+//        ])
+//        let menuButton = UIBarButtonItem(image: UIImage(systemName: "ellipsis.circle"), menu: menu)
+//        
+//        navigationItem.rightBarButtonItems = [addButton, menuButton]
+        // + Add Transaction
         let addButton = UIBarButtonItem(
             barButtonSystemItem: .add,
             target: self,
             action: #selector(addTransactionTapped)
+        )
+        
+        // Share button
+        let shareMenu = UIMenu(children: [
+            UIAction(title: "Export CSV", image: UIImage(systemName: "tablecells")) { [weak self] _ in
+                self?.exportCSV()
+            },
+            UIAction(title: "Export PDF Summary", image: UIImage(systemName: "doc.richtext")) { [weak self] _ in
+                self?.exportPDF()
+            }
+        ])
+        let shareButton = UIBarButtonItem(
+            image: UIImage(systemName: "square.and.arrow.up"),
+            menu: shareMenu
         )
         
         // ⋯ Menu button
@@ -1108,7 +1142,7 @@ class CompanyDetailViewController: UIViewController {
         ])
         let menuButton = UIBarButtonItem(image: UIImage(systemName: "ellipsis.circle"), menu: menu)
         
-        navigationItem.rightBarButtonItems = [addButton, menuButton]
+        navigationItem.rightBarButtonItems = [addButton, shareButton, menuButton]
         
         // Search controller
         searchController.searchResultsUpdater = self
@@ -1140,6 +1174,55 @@ class CompanyDetailViewController: UIViewController {
             tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             tableView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
         ])
+    }
+    
+    private func exportCSV() {
+        guard let url = CompanyExporter.generateCSV(
+            company: company,
+            transactions: filteredTransactions.isEmpty ? allTransactions : filteredTransactions,
+            on: self
+        ) else { return }
+        
+        let activity = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+        if let popover = activity.popoverPresentationController {
+            popover.barButtonItem = navigationItem.rightBarButtonItems?.first(where: {
+                $0.image == UIImage(systemName: "square.and.arrow.up")
+            })
+        }
+        present(activity, animated: true)
+    }
+    
+    private func exportPDF() {
+        let memberTuples = memberSummaries.map {
+            (name: $0.name, invested: $0.invested, returned: $0.returned)
+        }
+        let settlementTuples = settlements.map {
+            (from: $0.from, to: $0.to, amount: $0.amount)
+        }
+        
+        guard let url = CompanyExporter.generatePDF(
+            company: company,
+            members: memberTuples,
+            settlements: settlementTuples,
+            totalInvested: totalInvested,
+            totalReturned: totalReturned,
+            transactions: allTransactions
+        ) else {
+            let alert = UIAlertController(title: "Export Failed",
+                                          message: "Could not generate PDF.",
+                                          preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: "OK", style: .default))
+            present(alert, animated: true)
+            return
+        }
+        
+        let activity = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+        if let popover = activity.popoverPresentationController {
+            popover.barButtonItem = navigationItem.rightBarButtonItems?.first(where: {
+                $0.image == UIImage(systemName: "square.and.arrow.up")
+            })
+        }
+        present(activity, animated: true)
     }
     
     override func viewWillAppear(_ animated: Bool) {
