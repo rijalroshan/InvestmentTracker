@@ -555,7 +555,6 @@ extension CompanyDetailViewController: UITableViewDataSource, UITableViewDelegat
         let addButton = UIButton(type: .system)
         addButton.setImage(UIImage(systemName: "plus.circle.fill"), for: .normal)
         addButton.tintColor = .systemBlue
-//        addButton.backgroundColor = UIColor.systemBlue.withAlphaComponent(0.17)
         let alpha: CGFloat = traitCollection.userInterfaceStyle == .dark ? 0.19 : 0.15
         addButton.backgroundColor = UIColor.systemBlue.withAlphaComponent(alpha)
         addButton.layer.cornerRadius = 16
