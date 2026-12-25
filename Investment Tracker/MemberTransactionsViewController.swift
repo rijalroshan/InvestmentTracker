@@ -164,7 +164,8 @@ class MemberTransactionsViewController: UIViewController {
         member = freshMember
         
         let request: NSFetchRequest<Transaction> = Transaction.fetchRequest()
-        request.predicate = NSPredicate(format: "member == %@", freshMember)
+//        request.predicate = NSPredicate(format: "member == %@", freshMember)
+        request.predicate = NSPredicate(format: "member == %@ AND (isDeletedByUser == NO OR isDeletedByUser == nil)", freshMember)
         request.sortDescriptors = [NSSortDescriptor(key: "date", ascending: false)]
         
         transactions = (try? context.fetch(request)) ?? []

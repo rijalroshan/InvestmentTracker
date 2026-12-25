@@ -133,6 +133,15 @@ class CompanyListViewController: UIViewController {
             name: UIApplication.didBecomeActiveNotification,
             object: nil
         )
+        
+        NotificationCenter.default.addObserver(self,
+                                               selector: #selector(handleSyncUpdate),
+                                               name: .syncDidUpdate,
+                                               object: nil)
+    }
+    
+    @objc private func handleSyncUpdate() {
+        fetchCompanies()
     }
     
     @objc private func appBecameActive() {
@@ -216,11 +225,17 @@ class CompanyListViewController: UIViewController {
     }
     
     // MARK: - Data
-    
+
     private func fetchCompanies() {
         let request: NSFetchRequest<Company> = Company.fetchRequest()
+        request.predicate = NSPredicate(format: "isDeletedByUser == NO OR isDeletedByUser == nil")
         request.sortDescriptors = [NSSortDescriptor(key: "createdAt", ascending: true)]
         companies = (try? context.fetch(request)) ?? []
+        print("fetchCompanies: found \(companies.count) companies")
+        companies.forEach { c in
+            let mc = (c.members as? Set<Member>)?.count ?? 0
+            print("  company \(c.name ?? "?") members-set=\(mc) deleted=\(c.isDeletedByUser)")
+        }
         applySearch()
         updateEmptyState()
     }
@@ -284,8 +299,30 @@ class CompanyListViewController: UIViewController {
         alert.addAction(cancel)
         alert.addAction(UIAlertAction(title: "Delete", style: .destructive) { [weak self] _ in
             guard let self = self else { return }
-            self.context.delete(company)
+            
+            // Mark company as deleted + dirty so the sync engine picks it up
+            company.isDeletedByUser = true
+            company.isSynced = false
+            company.updatedAt = Date()
+            
+            // Also mark children so they don't get re-pushed as live
+            if let members = company.members as? Set<Member> {
+                members.forEach {
+                    $0.isDeletedByUser = true
+                    $0.isSynced = false
+                    $0.updatedAt = Date()
+                }
+            }
+            if let txs = company.transactions as? Set<Transaction> {
+                txs.forEach {
+                    $0.isDeletedByUser = true
+                    $0.isSynced = false
+                    $0.updatedAt = Date()
+                }
+            }
+            
             CoreDataManager.save()
+            FirestoreSyncEngine.shared.pushPendingChanges()
             self.fetchCompanies()
         })
         present(alert, animated: true)
@@ -514,10 +551,32 @@ class CompanyCell: UITableViewCell {
         }
     }
     
+//    func configure(with company: Company, context: NSManagedObjectContext) {
+//        nameLabel.text = company.name
+//        
+//        let memberCount = (company.members as? Set<Member>)?.count ?? 0
+//        let invested = sumAmount(for: company, type: "invest", context: context)
+//        let returned = sumAmount(for: company, type: "return", context: context)
+//        let net = invested - returned
+//        
+//        let invStr = CurrencyFormatter.format(invested, showDecimals: false)
+//        let retStr = CurrencyFormatter.format(returned, showDecimals: false)
+//        let netStr = CurrencyFormatter.formatSigned(net, showDecimals: false)
+//        
+//        memberLabel.text = "\(memberCount) \(memberCount == 1 ? "member" : "members")"
+//        investedValueLabel.text = invStr
+//        returnedValueLabel.text = retStr
+//        netValueLabel.text = netStr
+//        
+//        // Net is invested minus returned, so a positive value is money not yet returned.
+//        netValueLabel.textColor = net > 0 ? .systemOrange : (net < 0 ? .systemGreen : .label)
+//        
+//        configureAvatar(name: company.name ?? "")
+//    }
     func configure(with company: Company, context: NSManagedObjectContext) {
         nameLabel.text = company.name
         
-        let memberCount = (company.members as? Set<Member>)?.count ?? 0
+        let memberCount = fetchMemberCount(for: company, context: context)
         let invested = sumAmount(for: company, type: "invest", context: context)
         let returned = sumAmount(for: company, type: "return", context: context)
         let net = invested - returned
@@ -531,10 +590,17 @@ class CompanyCell: UITableViewCell {
         returnedValueLabel.text = retStr
         netValueLabel.text = netStr
         
-        // Net is invested minus returned, so a positive value is money not yet returned.
         netValueLabel.textColor = net > 0 ? .systemOrange : (net < 0 ? .systemGreen : .label)
         
         configureAvatar(name: company.name ?? "")
+    }
+    
+    private func fetchMemberCount(for company: Company, context: NSManagedObjectContext) -> Int {
+        let req: NSFetchRequest<Member> = Member.fetchRequest()
+        req.predicate = NSPredicate(
+            format: "company == %@ AND (isDeletedByUser == NO OR isDeletedByUser == nil)",
+            company)
+        return (try? context.count(for: req)) ?? 0
     }
     
     private func configureAvatar(name: String) {

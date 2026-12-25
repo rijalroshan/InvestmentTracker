@@ -6,14 +6,17 @@
 //
 
 import UIKit
+import FirebaseCore
+import FirebaseAuth
 
-//class SceneDelegate: UIResponder, UIWindowSceneDelegate {
-//    
-//    var window: UIWindow?
-//    private var lockVC: BiometricLockViewController?
-//    private var mainNav: UINavigationController?
-//    private var didUnlockThisSession = false
-//    
+
+class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+    
+    var window: UIWindow?
+    private var lockVC: BiometricLockViewController?
+    private var mainNav: UINavigationController?
+    private var didUnlockThisSession = false
+    
 //    func scene(_ scene: UIScene,
 //               willConnectTo session: UISceneSession,
 //               options connectionOptions: UIScene.ConnectionOptions) {
@@ -27,65 +30,22 @@ import UIKit
 //        let nav = UINavigationController(rootViewController: companyList)
 //        mainNav = nav
 //        
-//        if BiometricAuthManager.isLockEnabled && !didUnlockThisSession {
-//            let lock = BiometricLockViewController()
-//            lock.onUnlock = { [weak self] in
+//        let onboardingDone = UserDefaults.standard.bool(forKey: "onboardingCompleted")
+//        
+//        if !onboardingDone {
+//            let onboarding = OnboardingViewController()
+//            onboarding.onFinish = { [weak self] in
 //                guard let self = self else { return }
-//                self.didUnlockThisSession = true
-//                self.window?.rootViewController = self.mainNav
-//                UIView.transition(with: self.window!,
-//                                  duration: 0.25,
-//                                  options: .transitionCrossDissolve,
-//                                  animations: nil)
+//                self.showMainOrLock(in: window)
 //            }
-//            lockVC = lock
-//            window.rootViewController = lock
+//            window.rootViewController = onboarding
 //        } else {
-//            window.rootViewController = nav
+//            showMainOrLock(in: window)
 //        }
 //        
 //        self.window = window
 //        window.makeKeyAndVisible()
 //    }
-//    
-//    func sceneWillEnterForeground(_ scene: UIScene) {
-//        // Optional: re-lock when coming back from background
-//        if BiometricAuthManager.isLockEnabled,
-//           !didUnlockThisSession,
-//           let window = window,
-//           !(window.rootViewController is BiometricLockViewController) {
-//            let lock = BiometricLockViewController()
-//            lock.onUnlock = { [weak self] in
-//                guard let self = self else { return }
-//                self.didUnlockThisSession = true
-//                self.window?.rootViewController = self.mainNav
-//            }
-//            lockVC = lock
-//            window.rootViewController = lock
-//        }
-//    }
-//    
-//    func sceneDidEnterBackground(_ scene: UIScene) {
-//        // Reset the flag so next foreground re-locks
-//        didUnlockThisSession = false
-//        CoreDataManager.save()
-//    }
-//    
-//    private func presentSettings() {
-//        let settings = SettingsViewController()
-//        let nav = UINavigationController(rootViewController: settings)
-//        window?.rootViewController?.present(nav, animated: true)
-//    }
-//}
-
-
-class SceneDelegate: UIResponder, UIWindowSceneDelegate {
-    
-    var window: UIWindow?
-    private var lockVC: BiometricLockViewController?
-    private var mainNav: UINavigationController?
-    private var didUnlockThisSession = false
-    
     func scene(_ scene: UIScene,
                willConnectTo session: UISceneSession,
                options connectionOptions: UIScene.ConnectionOptions) {
@@ -93,19 +53,15 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         let window = UIWindow(windowScene: windowScene)
         
         let companyList = CompanyListViewController()
-        companyList.onOpenSettings = { [weak self] in
-            self?.presentSettings()
-        }
+        companyList.onOpenSettings = { [weak self] in self?.presentSettings() }
         let nav = UINavigationController(rootViewController: companyList)
         mainNav = nav
         
         let onboardingDone = UserDefaults.standard.bool(forKey: "onboardingCompleted")
-        
         if !onboardingDone {
             let onboarding = OnboardingViewController()
             onboarding.onFinish = { [weak self] in
-                guard let self = self else { return }
-                self.showMainOrLock(in: window)
+                self?.showMainOrLock(in: window)
             }
             window.rootViewController = onboarding
         } else {
@@ -114,6 +70,38 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         
         self.window = window
         window.makeKeyAndVisible()
+        
+        // Start Firebase auth + sync
+        signInAndStartSync()
+    }
+    
+    private func signInAndStartSync() {
+//        if Auth.auth().currentUser != nil {
+//            FirestoreSyncEngine.shared.start()
+//        } else {
+//            Auth.auth().signInAnonymously { result, error in
+//                if let error = error {
+//                    print("Anonymous sign-in error: \(error.localizedDescription)")
+//                    return
+//                }
+//                FirestoreSyncEngine.shared.start()
+//            }
+//        }
+        Auth.auth().signInAnonymously { result, error in
+            if let error = error as NSError? {
+                print("Auth error domain: \(error.domain), code: \(error.code)")
+                print("Description: \(error.localizedDescription)")
+                if let underlying = error.userInfo[NSUnderlyingErrorKey] as? NSError {
+                    print("Underlying: \(underlying)")
+                    print("Underlying userInfo: \(underlying.userInfo)")
+                }
+                if let response = error.userInfo["FIRAuthErrorUserInfoDeserializedResponseKey"] {
+                    print("Server response: \(response)")
+                }
+                return
+            }
+            FirestoreSyncEngine.shared.start()
+        }
     }
     
     private func showMainOrLock(in window: UIWindow) {
@@ -150,11 +138,13 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             lockVC = lock
             window.rootViewController = lock
         }
+        FirestoreSyncEngine.shared.start()
     }
     
     func sceneDidEnterBackground(_ scene: UIScene) {
         didUnlockThisSession = false
         CoreDataManager.save()
+        FirestoreSyncEngine.shared.stop()
     }
     
     private func presentSettings() {

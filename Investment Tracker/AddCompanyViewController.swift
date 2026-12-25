@@ -7,6 +7,7 @@
 
 import UIKit
 import CoreData
+import FirebaseAuth
 
 class AddCompanyViewController: UIViewController {
     
@@ -391,16 +392,31 @@ class AddCompanyViewController: UIViewController {
         company.name = name
         company.createdAt = datePicker.date
         
+        company.id = UUID().uuidString
+        company.updatedAt = Date()
+        company.isSynced = false
+        company.isDeletedByUser = false
+        company.ownerUid = Auth.auth().currentUser?.uid
+        
         for memberName in memberNames {
             let member = Member(context: context)
             member.name = memberName
             member.company = company
+            
+            member.id = UUID().uuidString
+            member.updatedAt = Date()
+            member.isSynced = false
+            member.isDeletedByUser = false
         }
         
         CoreDataManager.save()
+        
+        FirestoreSyncEngine.shared.pushPendingChanges()
+        
         onSave?()
         dismiss(animated: true)
     }
+    
 }
 
 // MARK: - Font Helper

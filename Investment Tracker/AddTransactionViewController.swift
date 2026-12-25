@@ -490,6 +490,9 @@ class AddTransactionViewController: UIViewController {
             tx.date = datePicker.date
             tx.imageData = imageData
             tx.category = selectedCategory
+            
+            tx.updatedAt = Date()
+            tx.isSynced = false
         } else {
             let tx = Transaction(context: context)
             tx.company = company
@@ -500,9 +503,15 @@ class AddTransactionViewController: UIViewController {
             tx.date = datePicker.date
             tx.imageData = imageData
             tx.category = selectedCategory
+            
+            tx.id = UUID().uuidString
+            tx.updatedAt = Date()
+            tx.isSynced = false
+            tx.isDeletedByUser = false
         }
         
         CoreDataManager.save()
+        FirestoreSyncEngine.shared.pushPendingChanges()
         onSave?()
         dismiss(animated: true)
     }

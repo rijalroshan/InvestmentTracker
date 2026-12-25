@@ -37,6 +37,7 @@ class CompanyDetailViewController: UIViewController {
         let returned: Double
         let settledOut: Double
         let settledIn: Double
+        
         var net: Double { invested - returned + settledOut - settledIn }
     }
     
@@ -123,6 +124,19 @@ class CompanyDetailViewController: UIViewController {
             tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             tableView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
         ])
+        
+        NotificationCenter.default.addObserver(self,
+                                               selector: #selector(handleSyncUpdate),
+                                               name: .syncDidUpdate,
+                                               object: nil)
+    }
+    
+    @objc private func handleSyncUpdate() {
+        reloadData()
+    }
+    
+    deinit {
+        NotificationCenter.default.removeObserver(self)
     }
     
     @objc private func openChartsTapped() {
@@ -188,28 +202,48 @@ class CompanyDetailViewController: UIViewController {
     // MARK: - Data
     
     private func reloadData() {
-        members = (company.members as? Set<Member> ?? [])
-            .sorted { ($0.name ?? "") < ($1.name ?? "") }
+        if let fresh = try? context.existingObject(with: company.objectID) as? Company {
+            company = fresh
+        }
         
-        allTransactions = (company.transactions as? Set<Transaction> ?? [])
-            .sorted { ($0.date ?? .distantPast) > ($1.date ?? .distantPast) }
+        // Fetch members directly
+        let mReq: NSFetchRequest<Member> = Member.fetchRequest()
+        mReq.predicate = NSPredicate(
+            format: "company == %@ AND (isDeletedByUser == NO OR isDeletedByUser == nil)",
+            company)
+        mReq.sortDescriptors = [NSSortDescriptor(key: "name", ascending: true)]
+        members = (try? context.fetch(mReq)) ?? []
         
+        // Fetch transactions directly
+        let tReq: NSFetchRequest<Transaction> = Transaction.fetchRequest()
+        tReq.predicate = NSPredicate(
+            format: "company == %@ AND (isDeletedByUser == NO OR isDeletedByUser == nil)",
+            company)
+        tReq.sortDescriptors = [NSSortDescriptor(key: "date", ascending: false)]
+        allTransactions = (try? context.fetch(tReq)) ?? []
+        
+        // Build summaries from allTransactions as before
         memberSummaries = members.map { member in
-            let invested = sumAmount(type: "invest", member: member)
-            let returned = sumAmount(type: "return", member: member)
-            let settledOut = sumSettlementsOut(member: member)
-            let settledIn = sumSettlementsIn(member: member)
+            let memberTxs = allTransactions.filter { $0.member == member }
+            let invested = memberTxs.filter { $0.type == "invest" }.reduce(0) { $0 + $1.amount }
+            let returned = memberTxs.filter { $0.type == "return" }.reduce(0) { $0 + $1.amount }
+            let settledOut = memberTxs.filter { $0.type == "settlement" }.reduce(0) { $0 + $1.amount }
+            let memberName = member.name ?? ""
+            let settledIn = allTransactions.filter { tx in
+                tx.type == "settlement" && tx.member != member &&
+                (tx.itemDescription ?? "").contains(memberName)
+            }.reduce(0) { $0 + $1.amount }
+            
             return MemberSummary(member: member,
-                                 name: member.name ?? "-",
+                                 name: memberName.isEmpty ? "-" : memberName,
                                  invested: invested,
                                  returned: returned,
                                  settledOut: settledOut,
                                  settledIn: settledIn)
         }
         
-        totalInvested = sumAmount(type: "invest", member: nil)
-        totalReturned = sumAmount(type: "return", member: nil)
-        
+        totalInvested = allTransactions.filter { $0.type == "invest" }.reduce(0) { $0 + $1.amount }
+        totalReturned = allTransactions.filter { $0.type == "return" }.reduce(0) { $0 + $1.amount }
         settlements = calculateSettlements(from: memberSummaries)
         categorySummaries = calculateCategorySummaries()
         
@@ -234,6 +268,19 @@ class CompanyDetailViewController: UIViewController {
         return res.reduce(0) { $0 + $1.amount }
     }
     
+//    private func calculateCategorySummaries() -> [CategorySummary] {
+//        var map: [String: (inv: Double, ret: Double)] = [:]
+//        for tx in allTransactions where tx.type != "settlement" {
+//            let cat = (tx.category ?? "").trimmingCharacters(in: .whitespaces)
+//            let key = cat.isEmpty ? "Uncategorized" : cat
+//            var entry = map[key] ?? (0, 0)
+//            if tx.type == "invest" { entry.inv += tx.amount } else { entry.ret += tx.amount }
+//            map[key] = entry
+//        }
+//        return map
+//            .map { CategorySummary(category: $0.key, invested: $0.value.inv, returned: $0.value.ret) }
+//            .sorted { ($0.invested + $0.returned) > ($1.invested + $1.returned) }
+//    }
     private func calculateCategorySummaries() -> [CategorySummary] {
         var map: [String: (inv: Double, ret: Double)] = [:]
         for tx in allTransactions where tx.type != "settlement" {
@@ -268,13 +315,40 @@ class CompanyDetailViewController: UIViewController {
         }
     }
     
+//    private func sumAmount(type: String, member: Member?) -> Double {
+//        let req = NSFetchRequest<NSDictionary>(entityName: "Transaction")
+////        if let member = member {
+//////            req.predicate = NSPredicate(format: "company == %@ AND member == %@ AND type == %@",
+//////                                        company, member, type)
+////            req.predicate = NSPredicate(format: "company == %@ AND type == %@ AND (isDeletedByUser == NO OR isDeletedByUser == nil)", company, type)
+////        } else {
+//////            req.predicate = NSPredicate(format: "company == %@ AND type == %@", company, type)
+////            req.predicate = NSPredicate(format: "company == %@ AND type == %@ AND (isDeletedByUser == NO OR isDeletedByUser == nil)", company, type)
+////        }
+//        req.predicate = NSPredicate(
+//            format: "company == %@ AND type == %@ AND (isDeletedByUser == NO OR isDeletedByUser == nil)",
+//            company, type)
+//        
+//        req.resultType = .dictionaryResultType
+//        let exp = NSExpression(forFunction: "sum:", arguments: [NSExpression(forKeyPath: "amount")])
+//        let desc = NSExpressionDescription()
+//        desc.name = "total"
+//        desc.expression = exp
+//        desc.expressionResultType = .doubleAttributeType
+//        req.propertiesToFetch = [desc]
+//        let res = try? context.fetch(req) as? [[String: Double]]
+//        return res?.first?["total"] ?? 0
+//    }
     private func sumAmount(type: String, member: Member?) -> Double {
-        let req = NSFetchRequest<NSDictionary>(entityName: "Transaction")
+        let req: NSFetchRequest<NSDictionary> = NSFetchRequest(entityName: "Transaction")
         if let member = member {
-            req.predicate = NSPredicate(format: "company == %@ AND member == %@ AND type == %@",
-                                        company, member, type)
+            req.predicate = NSPredicate(
+                format: "company == %@ AND member == %@ AND type == %@",
+                company, member, type)
         } else {
-            req.predicate = NSPredicate(format: "company == %@ AND type == %@", company, type)
+            req.predicate = NSPredicate(
+                format: "company == %@ AND type == %@",
+                company, type)
         }
         req.resultType = .dictionaryResultType
         let exp = NSExpression(forFunction: "sum:", arguments: [NSExpression(forKeyPath: "amount")])
@@ -283,8 +357,14 @@ class CompanyDetailViewController: UIViewController {
         desc.expression = exp
         desc.expressionResultType = .doubleAttributeType
         req.propertiesToFetch = [desc]
-        let res = try? context.fetch(req) as? [[String: Double]]
-        return res?.first?["total"] ?? 0
+        
+        do {
+            let res = try context.fetch(req) as? [[String: Any]]
+            return (res?.first?["total"] as? Double) ?? 0
+        } catch {
+            print("sumAmount error:", error)
+            return 0
+        }
     }
     
     // MARK: - Settlement Calculation
@@ -351,7 +431,14 @@ class CompanyDetailViewController: UIViewController {
             tx.date = Date()
             tx.itemDescription = "Settlement → \(settlement.to)"
             tx.category = "Settlement"
+            
+            tx.id = UUID().uuidString
+            tx.updatedAt = Date()
+            tx.isSynced = false
+            tx.isDeletedByUser = false
+            
             CoreDataManager.save()
+            FirestoreSyncEngine.shared.pushPendingChanges()
             self.reloadData()
         })
         present(alert, animated: true)
@@ -432,7 +519,14 @@ class CompanyDetailViewController: UIViewController {
             let member = Member(context: self.context)
             member.name = formatted
             member.company = self.company
+            
+            member.id = UUID().uuidString
+            member.updatedAt = Date()
+            member.isSynced = false
+            member.isDeletedByUser = false
+            
             CoreDataManager.save()
+            FirestoreSyncEngine.shared.pushPendingChanges()
             self.reloadData()
         })
         present(alert, animated: true)
@@ -457,7 +551,12 @@ class CompanyDetailViewController: UIViewController {
                   let name = alert.textFields?.first?.text?.trimmingCharacters(in: .whitespaces),
                   !name.isEmpty else { return }
             member.name = name
+            
+            member.updatedAt = Date()
+            member.isSynced = false
+            
             CoreDataManager.save()
+            FirestoreSyncEngine.shared.pushPendingChanges()
             self.reloadData()
         })
         present(alert, animated: true)
@@ -474,8 +573,14 @@ class CompanyDetailViewController: UIViewController {
         alert.addAction(cancel)
         alert.addAction(UIAlertAction(title: "Delete", style: .destructive) { [weak self] _ in
             guard let self = self else { return }
-            self.context.delete(member)
+            
+            // Mark member deleted; transactions will be cascaded by Core Data rule
+            member.isDeletedByUser = true
+            member.isSynced = false
+            member.updatedAt = Date()
+            
             CoreDataManager.save()
+            FirestoreSyncEngine.shared.pushPendingChanges()
             self.reloadData()
         })
         present(alert, animated: true)
@@ -508,8 +613,13 @@ class CompanyDetailViewController: UIViewController {
         alert.addAction(cancel)
         alert.addAction(UIAlertAction(title: "Delete", style: .destructive) { [weak self] _ in
             guard let self = self else { return }
-            self.context.delete(tx)
+//            self.context.delete(tx)
+            tx.isDeletedByUser = true
+            tx.isSynced = false
+            tx.updatedAt = Date()
+            
             CoreDataManager.save()
+            FirestoreSyncEngine.shared.pushPendingChanges()
             self.reloadData()
         })
         present(alert, animated: true)
